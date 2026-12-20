@@ -54,7 +54,8 @@ run `/setup` against a newly created or empty branch.
 
 ## 5. Add the app secrets
 
-**Settings → Environment Variables**, scope **Production** (and Preview if you use previews):
+**Settings → Environment Variables**, scope **Production** for the database and app secrets
+(add the optional integration secrets to Preview only if needed):
 
 | Name                      | Value                               | Notes                                                     |
 | ------------------------- | ----------------------------------- | --------------------------------------------------------- |
@@ -190,14 +191,14 @@ If you need existing users, tasks and feedback rather than a fresh start:
 
 | Symptom                                                     | Fix                                                                                                   |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| "Site configuration incomplete"                             | `TURSO_DATABASE_URL` or `SESSION_SECRET` missing → add it and **redeploy**.                           |
+| "Site configuration incomplete"                             | Add the required Production `MESA_TURSO_*` variables and `SESSION_SECRET`, then **redeploy**.         |
 | 500 errors right after deploy; logs mention `no such table` | Run step 6 (`npm run db:migrate`) against production.                                                 |
 | "Document storage is unavailable"                           | No `BLOB_READ_WRITE_TOKEN`: connect the Blob store (step 4) and redeploy.                             |
 | Uploads fail with a token or access error                   | The Blob store was created **Public**. Create a new **Private** store and reconnect it.               |
 | Signed out immediately after login on a custom domain       | The site is being served over plain HTTP. Use the HTTPS URL.                                          |
 | "Invalid origin" on saves                                   | A proxy or CDN in front of Vercel is rewriting the `Host` header. Serve the app directly from Vercel. |
 | "Failed to find Server Action" after a deployment           | Refresh the page and retry. Enable Vercel Skew Protection (step 8) so open pages stay on their original deployment. |
-| `/setup` offers setup again after a fresh page load | Verify the deployment connects to the same Turso database; a persistent `libsql://` database retains the admin row. |
+| `/setup` offers setup again after a fresh page load | Do not bootstrap again. Verify the pinned `MESA_TURSO_*` variables point to the existing database with the admin row. |
 | Setup says Production needs a stable Turso database | Add `MESA_TURSO_DATABASE_URL` and `MESA_TURSO_AUTH_TOKEN` for Production, pointing to the existing database/long-lived branch with your users; do not use a `dpl-*` branch. |
 | `/setup` says "Invalid setup details"                       | The code must match `SETUP_TOKEN` exactly; redeploy after changing it.                                |
 
