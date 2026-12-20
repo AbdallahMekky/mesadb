@@ -51,7 +51,6 @@ export function InteractiveMarketMap({
   markets: AnalyticsData['marketDetails'];
 }) {
   const [selection, setSelection] = useState<MarketSelection | null>(null);
-  if (!mapped.length && !unmapped.length) return <p className="py-8 text-center text-sm text-muted">No supplier market locations recorded yet.</p>;
 
   const width = MENA_MAP_VIEWBOX.width, height = MENA_MAP_VIEWBOX.height;
   const west = -18, east = 72, south = 4, north = 46;
@@ -222,6 +221,7 @@ export function InteractiveMarketMap({
           </button>
         ))}
       </div>
+      {!markets.length && <p className="mt-3 text-xs text-muted">No supplier locations are recorded yet. Select a country to inspect it.</p>}
       <p className="mt-3 text-xs text-muted">Select a country, marker or market chip for supplier, service and contact details. Boundaries: Natural Earth (public domain).</p>
     </div>
   );
