@@ -18,21 +18,21 @@ const METRIC_ICON_PATHS: Record<MetricIcon, string> = {
 
 function Metric({ label, value, detail, color, icon }: { label: string; value: string | number; detail: string; color: string; icon: MetricIcon }) {
   return (
-    <article className="card analytics-metric relative isolate min-h-44 overflow-hidden p-5 sm:p-6" style={{ borderTopColor: color }}>
+    <article className="card analytics-metric relative isolate min-h-36 overflow-hidden p-5">
       <div className="relative z-10 flex items-center justify-between gap-3">
         <span className="text-sm font-semibold text-muted">{label}</span>
         <span
           aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-xl"
-          style={{ color, backgroundColor: `color-mix(in srgb, ${color} 13%, var(--color-surface))` }}
+          className="grid size-9 shrink-0 place-items-center rounded-lg"
+          style={{ color, backgroundColor: 'var(--color-accent-soft)' }}
         >
           <svg viewBox="0 0 20 20" fill="none" className="size-5">
             <path d={METRIC_ICON_PATHS[icon]} stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
       </div>
-      <div className="relative z-10 mt-5 text-[2.4rem] leading-none font-bold tracking-[-0.06em] tabular-nums">{value}</div>
-      <p className="relative z-10 mt-3 max-w-[19rem] text-xs leading-relaxed text-muted">{detail}</p>
+      <div className="relative z-10 mt-4 text-[2.15rem] leading-none font-bold tracking-[-0.06em] tabular-nums">{value}</div>
+      <p className="relative z-10 mt-2.5 max-w-[19rem] text-xs leading-relaxed text-muted">{detail}</p>
     </article>
   );
 }
@@ -40,16 +40,11 @@ function Metric({ label, value, detail, color, icon }: { label: string; value: s
 function ChartCard({ kicker, title, children, className = '' }: { kicker: string; title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={`card analytics-panel ${className}`}>
-      <header className="mb-6 flex items-start justify-between gap-4">
+      <header className="mb-5">
         <div>
           <div className="eyebrow">{kicker}</div>
-          <h2 className="mt-2 text-xl">{title}</h2>
+          <h2 className="mt-1.5 text-lg">{title}</h2>
         </div>
-        <span aria-hidden="true" className="analytics-chart-glyph">
-          <svg viewBox="0 0 20 20" fill="none" className="size-4">
-            <path d="M3 15.5h14M5.5 12V8m4.5 4V4.5m4.5 7.5V6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        </span>
       </header>
       {children}
     </section>
@@ -68,26 +63,22 @@ export default async function AnalyticsPage() {
         : 'No recorded document expiries need attention in the next 90 days.';
 
   return (
-    <div className="analytics-page space-y-6">
-      <section className="analytics-hero">
-        <div className="relative z-10">
+    <div className="analytics-page space-y-5">
+      <header className="analytics-heading">
+        <div>
           <div className="eyebrow">Portfolio intelligence</div>
-          <h1 className="mt-2">Analytics overview</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+          <h1 className="mt-1.5 text-3xl">Analytics overview</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
             See supplier coverage, request flow, compliance health and service quality across your MESA workspace.
           </p>
         </div>
-        <div className="analytics-live-indicator">
-          <span aria-hidden="true" className="analytics-live-dot" />
-          <span className="font-bold tracking-[0.12em] uppercase">Live workspace data</span>
-        </div>
-      </section>
+      </header>
 
       <section className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
-        <Metric icon="network" label="Supplier network" value={data.supplierCount.toLocaleString()} detail={`Across ${data.countryCount} ${data.countryCount === 1 ? 'market' : 'markets'}`} color={ANALYTICS_COLORS[1]} />
-        <Metric icon="tasks" label="Requests recorded" value={data.taskCount.toLocaleString()} detail="All requests in the task tracker" color={ANALYTICS_COLORS[2]} />
-        <Metric icon="rating" label="Average feedback" value={data.averageRating === null ? '—' : `${data.averageRating.toFixed(1)} / 5`} detail={data.averageRating === null ? 'No supplier ratings recorded yet' : 'From submitted supplier feedback'} color={ANALYTICS_COLORS[4]} />
-        <Metric icon="renewal" label="Renewals to review" value={(data.compliance.expired + data.compliance.dueSoon).toLocaleString()} detail={`${data.compliance.expired} expired · ${data.compliance.dueSoon} due within 90 days`} color={ANALYTICS_COLORS[0]} />
+        <Metric icon="network" label="Supplier network" value={data.supplierCount.toLocaleString()} detail={`Across ${data.countryCount} ${data.countryCount === 1 ? 'market' : 'markets'}`} color="var(--color-chart-primary)" />
+        <Metric icon="tasks" label="Requests recorded" value={data.taskCount.toLocaleString()} detail="All requests in the task tracker" color="var(--color-chart-primary)" />
+        <Metric icon="rating" label="Average feedback" value={data.averageRating === null ? '—' : `${data.averageRating.toFixed(1)} / 5`} detail={data.averageRating === null ? 'No supplier ratings recorded yet' : 'From submitted supplier feedback'} color="var(--color-chart-primary)" />
+        <Metric icon="renewal" label="Renewals to review" value={(data.compliance.expired + data.compliance.dueSoon).toLocaleString()} detail={`${data.compliance.expired} expired · ${data.compliance.dueSoon} due within 90 days`} color="var(--color-chart-primary)" />
       </section>
 
       <section className="analytics-watch flex flex-col gap-4 rounded-[18px] border border-line border-l-4 border-l-amber bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
@@ -108,9 +99,18 @@ export default async function AnalyticsPage() {
         <ButtonLink href="/compliance" variant="secondary" className="shrink-0">Review compliance</ButtonLink>
       </section>
 
-      <ChartCard kicker="Time & trends" title="Requests created · last 12 months">
-        <TrendChart items={data.monthlyTasks} label="Requests created per month over the last 12 months" />
-      </ChartCard>
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.8fr)_minmax(280px,1fr)]">
+        <ChartCard kicker="Time & trends" title="Requests created · last 12 months">
+          <TrendChart items={data.monthlyTasks} label="Requests created per month over the last 12 months" />
+        </ChartCard>
+        <ChartCard kicker="Request pipeline" title="Current workflow stages">
+          <BarListChart
+            items={data.stages.map((item, index) => ({ ...item, color: ANALYTICS_COLORS[index % ANALYTICS_COLORS.length] }))}
+            label="Tasks by workflow stage"
+          />
+          <ButtonLink href="/tasks" variant="secondary" className="mt-5">Open task tracker</ButtonLink>
+        </ChartCard>
+      </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
         <ChartCard kicker="Supplier footprint" title="Coverage by market">
@@ -129,19 +129,6 @@ export default async function AnalyticsPage() {
       <ChartCard kicker="Geography · regional coverage" title="Supplier markets · North Africa & Middle East">
         <InteractiveMarketMap mapped={data.mappedMarkets} markets={data.marketDetails} />
       </ChartCard>
-
-      <section className="grid gap-4 lg:grid-cols-2">
-        <ChartCard kicker="Request pipeline" title="Current workflow stages">
-          <BarListChart
-            items={data.stages.map((item, index) => ({ ...item, color: ANALYTICS_COLORS[index % ANALYTICS_COLORS.length] }))}
-            label="Tasks by workflow stage"
-          />
-          <ButtonLink href="/tasks" variant="secondary" className="mt-5">Open task tracker</ButtonLink>
-        </ChartCard>
-        <ChartCard kicker="Part-to-whole" title="Stage composition">
-          <DonutChart items={data.stages.map((item, index) => ({ ...item, color: ANALYTICS_COLORS[index % ANALYTICS_COLORS.length] }))} label="Tasks by workflow stage" />
-        </ChartCard>
-      </section>
 
       <ChartCard kicker="Flows · task lifecycle" title="How requests move between stages">
         <FlowChart items={data.stageFlows} />

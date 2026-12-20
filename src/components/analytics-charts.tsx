@@ -2,7 +2,7 @@ import type { AnalyticsData } from '@/lib/analytics';
 
 type ChartItem = { label: string; value: number; color?: string };
 
-export const ANALYTICS_COLORS = ['#b33a54', '#12745d', '#3d66af', '#925f14', '#7054a3', '#26778a', '#a75432'];
+export const ANALYTICS_COLORS = ['#2f78ee', '#168f78', '#d28a24', '#7659c8', '#d45370', '#198da5', '#64748b'];
 const COLORS = ANALYTICS_COLORS;
 
 export function DonutChart({ items, label }: { items: ChartItem[]; label: string }) {
@@ -88,15 +88,20 @@ export function TrendChart({ items, label }: { items: ChartItem[]; label: string
     x: left + (items.length <= 1 ? plotWidth / 2 : index / (items.length - 1) * plotWidth),
     y: top + plotHeight - item.value / ceiling * plotHeight,
   }));
-  const path = points.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ');
+  const path = points.reduce((result, point, index) => {
+    if (!index) return `M ${point.x} ${point.y}`;
+    const previous = points[index - 1];
+    const controlX = (previous.x + point.x) / 2;
+    return `${result} C ${controlX} ${previous.y}, ${controlX} ${point.y}, ${point.x} ${point.y}`;
+  }, '');
   const areaPath = `${path} L ${points.at(-1)!.x} ${top + plotHeight} L ${points[0].x} ${top + plotHeight} Z`;
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${label}. ${items.map(item => `${item.label}: ${item.value}`).join(', ')}`} className="w-full overflow-visible">
       <defs>
         <linearGradient id="analytics-trend-fill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="var(--color-brand)" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="var(--color-brand)" stopOpacity="0.01" />
+          <stop offset="0%" stopColor="var(--color-chart-primary)" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="var(--color-chart-primary)" stopOpacity="0.01" />
         </linearGradient>
       </defs>
       {[0, 0.5, 1].map(fraction => {
@@ -110,10 +115,10 @@ export function TrendChart({ items, label }: { items: ChartItem[]; label: string
         );
       })}
       <path d={areaPath} fill="url(#analytics-trend-fill)" />
-      <path d={path} fill="none" stroke="var(--color-brand)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={path} fill="none" stroke="var(--color-chart-primary)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       {points.map(point => (
         <g key={point.label}>
-          <circle cx={point.x} cy={point.y} r="3.5" fill="var(--color-surface)" stroke="var(--color-brand)" strokeWidth="2">
+          <circle cx={point.x} cy={point.y} r="3.5" fill="var(--color-surface)" stroke="var(--color-chart-primary)" strokeWidth="2">
             <title>{`${point.label}: ${point.value} requests`}</title>
           </circle>
           <text x={point.x} y={height - 10} textAnchor="middle" className="fill-muted text-[9px]">{point.label}</text>
@@ -128,7 +133,7 @@ export function TreeMapChart({ groups }: { groups: AnalyticsData['supplierHierar
   const total = groups.reduce((sum, group) => sum + group.value, 0);
   if (!total) return <p className="py-8 text-center text-sm text-muted">No supplier hierarchy to display yet.</p>;
   let x = 0;
-  const palette = ['#b33a54', '#12745d', '#3d66af', '#925f14', '#7054a3', '#26778a', '#a75432'];
+  const palette = COLORS;
   const cells = groups.flatMap((group, groupIndex) => {
     const groupWidth = group.value / total * width;
     let y = 0;
@@ -216,7 +221,7 @@ export function RelationshipScatter({ items }: { items: AnalyticsData['supplierP
         );
       })}
       {points.map(point => (
-        <circle key={point.name} cx={point.x} cy={point.y} r={Math.min(11, 5 + Math.sqrt(point.count) * 2)} fill="var(--color-teal)" fillOpacity="0.78" stroke="var(--color-surface)" strokeWidth="2">
+        <circle key={point.name} cx={point.x} cy={point.y} r={Math.min(11, 5 + Math.sqrt(point.count) * 2)} fill="var(--color-chart-primary)" fillOpacity="0.78" stroke="var(--color-surface)" strokeWidth="2">
           <title>{`${point.name}: ${point.average.toFixed(1)} / 5 from ${point.count} reviews`}</title>
         </circle>
       ))}

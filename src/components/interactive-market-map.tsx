@@ -100,7 +100,7 @@ export function InteractiveMarketMap({
                 onClick={selectCountry}
                 onKeyDown={event => activateWithKeyboard(event, selectCountry)}
                 fill={selected ? 'var(--color-map-selected)' : supplierCount ? 'var(--color-map-filled)' : 'var(--color-map-empty)'}
-                stroke={selected ? 'var(--color-brand)' : supplierCount ? 'var(--color-map-border)' : 'var(--color-line)'}
+                stroke={selected ? 'var(--color-chart-primary)' : supplierCount ? 'var(--color-map-border)' : 'var(--color-line)'}
                 strokeWidth={selected ? '2.4' : supplierCount ? '1.6' : '1.1'}
                 strokeLinejoin="round"
                 className="cursor-pointer transition-colors focus-visible:outline-none"
@@ -123,7 +123,7 @@ export function InteractiveMarketMap({
                 onKeyDown={event => activateWithKeyboard(event, selectMarket)}
                 className="cursor-pointer"
               >
-                <circle cx={position.x} cy={position.y} r="12" fill="var(--color-brand)" fillOpacity="0.95" stroke="white" strokeWidth="2.5" />
+                <circle cx={position.x} cy={position.y} r="12" fill="var(--color-chart-primary)" fillOpacity="0.95" stroke="white" strokeWidth="2.5" />
                 <text x={position.x} y={position.y + 3.5} textAnchor="middle" fill="white" className="pointer-events-none text-[9px] font-bold">{point.value}</text>
                 <title>{`${point.label}: ${point.value} suppliers`}</title>
               </g>

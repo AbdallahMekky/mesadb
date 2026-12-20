@@ -63,8 +63,8 @@ function Brand() {
     <Link href="/" className="sidebar-wordmark">
       <span className="sidebar-mark" aria-hidden="true">M</span>
       <span className="flex flex-col leading-tight">
-        <b className="text-[0.98rem] tracking-[0.01em] text-white">MESA</b>
-        <span className="mt-1 text-[0.63rem] font-semibold tracking-[0.12em] text-white/55 uppercase">Supplier Desk</span>
+        <b className="text-[0.98rem] tracking-[0.01em] text-ink">MESA</b>
+        <span className="mt-1 text-[0.63rem] font-semibold tracking-[0.12em] text-muted uppercase">Supplier Desk</span>
       </span>
     </Link>
   );
@@ -105,10 +105,10 @@ function SidebarContent({ role, username, pathname, onNavigate }: { role: Role; 
       <div className="sidebar-account">
         <div className="sidebar-avatar">{username.slice(0, 1).toUpperCase()}</div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold text-white">{username}</div>
-          <div className="mt-0.5 text-xs capitalize text-white/50">{role}</div>
+          <div className="truncate text-sm font-semibold text-ink">{username}</div>
+          <div className="mt-0.5 text-xs capitalize text-muted">{role}</div>
         </div>
-        <ThemeToggle className="theme-toggle-dark" />
+        <ThemeToggle />
         <a href="/logout" className="sidebar-logout" aria-label="Sign out" title="Sign out">
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-[18px]">
             <path d="M8 3H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H8M12 6l4 4-4 4M7 10h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -134,7 +134,7 @@ export function DeskNav({ role, username }: { role: Role; username: string }) {
       <header className="mobile-appbar print:hidden">
         <Brand />
         <div className="flex items-center gap-1">
-          <ThemeToggle className="theme-toggle-dark" />
+          <ThemeToggle />
           <button
             type="button"
             className="mobile-menu-button"
