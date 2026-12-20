@@ -59,19 +59,35 @@ Mark them **Sensitive**.
 
 ## 6. Create the tables
 
-Run the migrations once against the production database from your machine:
+Run the migrations once against the production database from your machine. Vercel's
+`vercel env pull` does **not** export Sensitive values: it writes `[SENSITIVE]`
+placeholders instead. Do not run migrations until the database URL and token in the
+local env file are real values.
 
 ```bash
 npm install
 npm i -g vercel            # if you don't have the CLI
 vercel login
 vercel link                # select the project you created
-vercel env pull .env.local --environment=production
-npm run db:migrate
+```
+
+In Turso, open the database connected to this Vercel project. Copy its database URL and create
+a database auth token. Put those actual values in a local, gitignored `.env.production.local`:
+
+```dotenv
+TURSO_DATABASE_URL=libsql://your-database-url
+TURSO_AUTH_TOKEN=your-database-auth-token
+```
+
+Then run:
+
+```bash
+node --env-file-if-exists=.env.production.local scripts/migrate.mjs
 ```
 
 Expected output: seven `applied 000x_….sql` lines. Re-running it later is safe (it only applies
-new files in `db/migrations/`). Delete `.env.local` afterwards if you don't need it locally.
+new files in `db/migrations/`). Keep the local env file private and delete it when you no longer
+need it. A database migration does not require a Vercel redeploy.
 
 ## 7. Redeploy
 
