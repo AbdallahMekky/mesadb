@@ -14,7 +14,9 @@ export default async function SetupPage() {
   let unavailable: string | null = null;
   const dbConfigurationIssue = getDbConfigurationIssue();
 
-  if (dbConfigurationIssue === 'missing') {
+  if (dbConfigurationIssue === 'stable-required') {
+    unavailable = 'Production must use a stable Turso database, not a deployment-specific dpl-* branch. Add MESA_TURSO_DATABASE_URL and MESA_TURSO_AUTH_TOKEN in Vercel, pointing to the database that contains your existing users, then redeploy.';
+  } else if (dbConfigurationIssue === 'missing') {
     unavailable = 'TURSO_DATABASE_URL is missing. Add the Turso database environment variables to this Vercel project and redeploy.';
   } else if (dbConfigurationIssue === 'not-remote') {
     unavailable = 'TURSO_DATABASE_URL must point to a persistent remote database (libsql:// or https://) in production. Local file databases are temporary on Vercel and lose accounts between deployments.';

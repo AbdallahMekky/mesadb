@@ -5,12 +5,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createClient } from '@libsql/client';
 
-const url = process.env.TURSO_DATABASE_URL;
+const url = process.env.MESA_TURSO_DATABASE_URL || process.env.TURSO_DATABASE_URL;
+const authToken = process.env.MESA_TURSO_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN;
 if (!url) {
-  console.error('TURSO_DATABASE_URL is not set. Copy .env.example to .env.local or run `vercel env pull .env.local`.');
+  console.error('MESA_TURSO_DATABASE_URL or TURSO_DATABASE_URL is not set. Copy .env.example to .env.local or run `vercel env pull .env.local`.');
   process.exit(1);
 }
-const db = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN || undefined });
+const db = createClient({ url, authToken: authToken || undefined });
 const baseline = process.argv.includes('--baseline');
 const dir = resolve(import.meta.dirname, '..', 'db', 'migrations');
 

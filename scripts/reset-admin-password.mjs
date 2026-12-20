@@ -51,10 +51,10 @@ function passwordHash(password, salt) {
 }
 
 async function main() {
-  const url = process.env.TURSO_DATABASE_URL;
-  const authToken = process.env.TURSO_AUTH_TOKEN;
+  const url = process.env.MESA_TURSO_DATABASE_URL || process.env.TURSO_DATABASE_URL;
+  const authToken = process.env.MESA_TURSO_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN;
   if (!url || url.includes('[SENSITIVE]') || !authToken || authToken.includes('[SENSITIVE]')) {
-    throw new Error('Set real TURSO_DATABASE_URL and TURSO_AUTH_TOKEN values in .env.production.local first.');
+    throw new Error('Set real MESA_TURSO_DATABASE_URL and MESA_TURSO_AUTH_TOKEN values in .env.production.local first.');
   }
 
   const hostname = new URL(url).hostname;

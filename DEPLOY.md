@@ -31,12 +31,18 @@ git push -u origin main
 2. Pick a plan and a region close to your users (and close to the Vercel Functions region,
    see step 10), create the database and **connect it to this project** for all environments.
 3. Vercel adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` automatically
-   (check **Settings → Environment Variables**)
+   (check **Settings → Environment Variables**). The integration can create a separate
+   `dpl-*` Turso branch for each Vercel deployment. A deployment branch is isolated from other
+   deployments, so data written to it may not be present after the next deploy.
+4. Choose the persistent database or long-lived branch that contains your real MESA users and
+   data. In Vercel **Settings → Environment Variables**, add `MESA_TURSO_DATABASE_URL` and
+   `MESA_TURSO_AUTH_TOKEN` for **Production** using that database's URL and auth token. The app
+   uses these pinned values in Production and refuses to fall back to a `dpl-*` branch. Preview
+   deployments can continue using the integration-provided `TURSO_*` variables.
 
-Use the connected Turso database's persistent `libsql://` URL in Production (and Preview
-if you deploy previews). Never set `TURSO_DATABASE_URL=file:local.db` on Vercel: serverless
-instances have temporary filesystems, so accounts created there can disappear on a new
-deployment or when an instance is replaced.
+Never point Production at `file:local.db`: serverless instances have temporary filesystems.
+Before changing the pinned URL, verify the target database contains the existing users; do not
+run `/setup` against a newly created or empty branch.
 
 ## 4. Add file storage (private Vercel Blob)
 
@@ -52,6 +58,8 @@ deployment or when an instance is replaced.
 
 | Name                      | Value                               | Notes                                                     |
 | ------------------------- | ----------------------------------- | --------------------------------------------------------- |
+| `MESA_TURSO_DATABASE_URL` | persistent Turso `libsql://` URL   | Required for Production; pin to the database containing your MESA data. |
+| `MESA_TURSO_AUTH_TOKEN`   | Turso database auth token           | Required for Production; token for the pinned database.  |
 | `SESSION_SECRET`          | output of `openssl rand -base64 32` | Signs login cookies. Changing it signs everyone out.      |
 | `SETUP_TOKEN`             | output of `openssl rand -base64 32` | One-time code for `/setup`. Keep it private.              |
 | `MCP_TOKEN`               | output of `openssl rand -base64 32` | Optional. Only if you use the `/mcp` sync endpoint.       |
@@ -80,8 +88,8 @@ In Turso, open the database connected to this Vercel project. Copy its database 
 a database auth token. Put those actual values in a local, gitignored `.env.production.local`:
 
 ```dotenv
-TURSO_DATABASE_URL=libsql://your-database-url
-TURSO_AUTH_TOKEN=your-database-auth-token
+MESA_TURSO_DATABASE_URL=libsql://your-stable-database-url
+MESA_TURSO_AUTH_TOKEN=your-database-auth-token
 ```
 
 Then run:
@@ -106,7 +114,7 @@ npm run db:reset-admin
 ```
 
 The password must be at least 14 characters. Make sure `.env.production.local` contains the real
-Production `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` values, not Vercel's `[SENSITIVE]`
+Production `MESA_TURSO_DATABASE_URL` and `MESA_TURSO_AUTH_TOKEN` values, not Vercel's `[SENSITIVE]`
 placeholders. Keep the file private and never commit or share it. A password reset updates the
 database immediately; no redeploy is needed.
 
@@ -130,10 +138,10 @@ on Vercel Pro and Enterprise plans.
    `/setup` locks itself permanently once any user exists.
 4. Sign in at `/login`, then create editor/viewer accounts under **Accounts**.
 
-`SETUP_TOKEN` is a project environment variable, not a per-deployment value. If `/setup` offers
-setup again after a later deployment, the app is seeing an empty `users` table. Do not bootstrap
-again until you verify the deployment's Production `TURSO_DATABASE_URL` points to the original
-persistent database; deployments do not delete accounts.
+`SETUP_TOKEN` is a project environment variable, not a per-deployment value. Production is
+pinned through `MESA_TURSO_DATABASE_URL` and `MESA_TURSO_AUTH_TOKEN`; it will refuse to use the
+automatic deployment-specific `TURSO_*` branch variables. If `/setup` offers setup again, do not
+bootstrap again: verify the pinned database is the one containing the original users.
 
 ## 10. Recommended settings
 
@@ -190,6 +198,7 @@ If you need existing users, tasks and feedback rather than a fresh start:
 | "Invalid origin" on saves                                   | A proxy or CDN in front of Vercel is rewriting the `Host` header. Serve the app directly from Vercel. |
 | "Failed to find Server Action" after a deployment           | Refresh the page and retry. Enable Vercel Skew Protection (step 8) so open pages stay on their original deployment. |
 | `/setup` offers setup again after a fresh page load | Verify the deployment connects to the same Turso database; a persistent `libsql://` database retains the admin row. |
+| Setup says Production needs a stable Turso database | Add `MESA_TURSO_DATABASE_URL` and `MESA_TURSO_AUTH_TOKEN` for Production, pointing to the existing database/long-lived branch with your users; do not use a `dpl-*` branch. |
 | `/setup` says "Invalid setup details"                       | The code must match `SETUP_TOKEN` exactly; redeploy after changing it.                                |
 
 Logs: Vercel project → **Logs** (runtime errors are logged with their stack trace; users only see
