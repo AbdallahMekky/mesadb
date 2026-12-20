@@ -45,7 +45,12 @@ export default async function SetupPage() {
         <p className="text-muted">Setup is complete. <a className="link" href="/login">Sign in</a>.</p>
       ) : (
         <>
-          <p className="text-muted">Creates the first admin account and loads the supplier directory snapshot. Requires the SETUP_TOKEN configured on the server.</p>
+          <p className="text-muted">No administrator account was found in the database connected to this deployment. Creates the first admin account and loads the supplier directory snapshot.</p>
+          <div role="note" className="mt-4 rounded-lg border border-amber/25 bg-amber-soft p-3.5 text-sm text-amber">
+            <p className="font-bold">Already completed setup before?</p>
+            <p className="mt-1">Stop here and verify this deployment uses your original persistent Turso database. A code deployment should not erase accounts or require a new SETUP_TOKEN.</p>
+          </div>
+          <p className="mt-3 text-xs text-muted">For a first-time setup, enter the stable SETUP_TOKEN configured in Vercel Project Settings. Keep the same value across deployments.</p>
           {process.env.NODE_ENV === 'development' && (
             <div className="mt-3 rounded-lg bg-teal-soft p-3 text-teal-dark">
               <p>Enter the value of <code>SETUP_TOKEN</code> from your local <code>.env.local</code>. If you change it, restart the dev server.</p>

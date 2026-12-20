@@ -130,6 +130,11 @@ on Vercel Pro and Enterprise plans.
    `/setup` locks itself permanently once any user exists.
 4. Sign in at `/login`, then create editor/viewer accounts under **Accounts**.
 
+`SETUP_TOKEN` is a project environment variable, not a per-deployment value. If `/setup` offers
+setup again after a later deployment, the app is seeing an empty `users` table. Do not bootstrap
+again until you verify the deployment's Production `TURSO_DATABASE_URL` points to the original
+persistent database; deployments do not delete accounts.
+
 ## 10. Recommended settings
 
 - **Functions region:** Settings → Functions → pick the region nearest your Turso database
