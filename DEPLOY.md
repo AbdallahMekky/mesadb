@@ -29,7 +29,7 @@ git push -u origin main
 
 1. Open the project → **Storage** tab → **Create Database** (or **Browse Marketplace**) → **Turso Cloud**.
 2. Pick a plan and a region close to your users (and close to the Vercel Functions region,
-   see step 9), create the database and **connect it to this project** for all environments.
+   see step 10), create the database and **connect it to this project** for all environments.
 3. Vercel adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` automatically
    (check **Settings → Environment Variables**)
 
@@ -89,12 +89,28 @@ Expected output: seven `applied 000x_….sql` lines. Re-running it later is safe
 new files in `db/migrations/`). Keep the local env file private and delete it when you no longer
 need it. A database migration does not require a Vercel redeploy.
 
-## 7. Redeploy
+## 7. Reset a forgotten administrator password
+
+If you can still sign in and know the current password, use **Password** in the app.
+If you are locked out, run the local reset tool from the project root. It connects to the
+database in `.env.production.local`, lists active admin usernames, asks you to confirm the
+target, and prompts for the new password without displaying it.
+
+```bash
+npm run db:reset-admin
+```
+
+The password must be at least 14 characters. Make sure `.env.production.local` contains the real
+Production `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` values, not Vercel's `[SENSITIVE]`
+placeholders. Keep the file private and never commit or share it. A password reset updates the
+database immediately; no redeploy is needed.
+
+## 8. Redeploy
 
 Environment variables only take effect on a new deployment:
 **Deployments → ⋯ on the latest → Redeploy** (or push any commit).
 
-## 8. Create the administrator
+## 9. Create the administrator
 
 1. Open `https://<your-project>.vercel.app/setup`.
 2. Enter the `SETUP_TOKEN`, the admin username/email (pre-filled with the previous admin) and a
@@ -103,7 +119,7 @@ Environment variables only take effect on a new deployment:
    `/setup` locks itself permanently once any user exists.
 4. Sign in at `/login`, then create editor/viewer accounts under **Accounts**.
 
-## 9. Recommended settings
+## 10. Recommended settings
 
 - **Functions region:** Settings → Functions → pick the region nearest your Turso database
   (every page queries the database, so keep them together).
@@ -118,7 +134,7 @@ Environment variables only take effect on a new deployment:
   from external OneDrive documents automatically; verify and save expiry dates in the supplier
   directory first.
 
-## 10. If you use the MCP sync endpoint
+## 11. If you use the MCP sync endpoint
 
 The endpoint is now `https://<your-domain>/mcp` and requires the header
 `Authorization: Bearer <MCP_TOKEN>`. The old host's `oai-authenticated-user-email` header is
@@ -138,7 +154,7 @@ If you need existing users, tasks and feedback rather than a fresh start:
    turso db shell <your-turso-db> < dump.sql
    npm run db:migrate -- --baseline     # mark migrations as already applied
    ```
-   Skip step 8 (`/setup`). Existing passwords keep working because the hashing scheme is unchanged.
+   Skip step 9 (`/setup`). Existing passwords keep working because the hashing scheme is unchanged.
 2. **Files:** objects from the old R2 bucket must be copied into the Blob store **under the same
    keys** (`feedback/<uuid>`, `tasks/<id>/<uuid>`), e.g. with a short script that reads each key and
    calls `put(key, data, { access: 'private', addRandomSuffix: false })` from `@vercel/blob`.
