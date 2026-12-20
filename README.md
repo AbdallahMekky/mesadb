@@ -52,20 +52,20 @@ db/migrations/         SQL migrations (unchanged from v17)
 scripts/migrate.mjs    Migration runner
 ```
 
-## What changed from v17
+## What changed from v177
 
-| Area | v17 (worker) | v18 |
-|---|---|---|
-| Runtime | Single worker file with HTML pages embedded as strings by a build script | Next.js App Router: server components fetch data directly, client components only where there is interaction |
-| UI | ~80 KB of hand-written CSS and DOM-building scripts | React + Tailwind 4 design tokens (`globals.css`), same MESA look, responsive |
-| Database | Cloudflare D1 | Turso (libSQL): same SQLite SQL and schema, so the migrations are unchanged |
-| Supplier import | ~250 sequential queries | One atomic batch (all-or-nothing) |
-| Files | R2 bucket | Private Vercel Blob; browsers upload directly, so the 10 MB limit still works under Vercel's 4.5 MB request cap |
-| PDF library | 524 KB pdf-lib inlined into the page on every load | `pdf-lib` npm package, loaded only when "Download PDF" is clicked |
-| Dead code | `supplier-desk.html` (737 KB) embedded but never served | Removed |
-| MCP auth | Trusted an `oai-authenticated-user-email` header | `Authorization: Bearer MCP_TOKEN` (the header could be forged outside the old host) |
-| Setup | Admin username/email hard-coded | Pre-filled but editable on `/setup` |
-| Dates | Browser-local only | Rendered in each viewer's time zone without hydration mismatches |
+| Area            | v17 (worker)                                                             | v18                                                                                                             |
+| --------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Runtime         | Single worker file with HTML pages embedded as strings by a build script | Next.js App Router: server components fetch data directly, client components only where there is interaction    |
+| UI              | ~80 KB of hand-written CSS and DOM-building scripts                      | React + Tailwind 4 design tokens (`globals.css`), same MESA look, responsive                                    |
+| Database        | Cloudflare D1                                                            | Turso (libSQL): same SQLite SQL and schema, so the migrations are unchanged                                     |
+| Supplier import | ~250 sequential queries                                                  | One atomic batch (all-or-nothing)                                                                               |
+| Files           | R2 bucket                                                                | Private Vercel Blob; browsers upload directly, so the 10 MB limit still works under Vercel's 4.5 MB request cap |
+| PDF library     | 524 KB pdf-lib inlined into the page on every load                       | `pdf-lib` npm package, loaded only when "Download PDF" is clicked                                               |
+| Dead code       | `supplier-desk.html` (737 KB) embedded but never served                  | Removed                                                                                                         |
+| MCP auth        | Trusted an `oai-authenticated-user-email` header                         | `Authorization: Bearer MCP_TOKEN` (the header could be forged outside the old host)                             |
+| Setup           | Admin username/email hard-coded                                          | Pre-filled but editable on `/setup`                                                                             |
+| Dates           | Browser-local only                                                       | Rendered in each viewer's time zone without hydration mismatches                                                |
 
 Behaviour kept as-is: password hashing (PBKDF2-SHA256 ×100k, so existing hashes still verify),
 8-hour signed session cookie, login rate limit (8 failures / 15 min), roles (admin / editor /
@@ -73,6 +73,7 @@ viewer), all validation rules, optimistic locking on tasks, the work-order `.doc
 layout.
 
 Small fixes made along the way:
+
 - An empty selling price is now rejected instead of being saved as USD 0.
 - Creating an account with an existing username gives a clear message instead of a 500 error.
 - The rejection note is entered inline instead of through a browser prompt.
