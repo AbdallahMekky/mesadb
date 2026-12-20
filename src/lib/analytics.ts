@@ -113,7 +113,7 @@ function stageAfterEvent(event: TaskEventRow): Stage | null {
 
 export async function analyticsData(): Promise<AnalyticsData> {
   const [suppliers, documents, tasks, feedback, taskEvents] = await Promise.all([
-    all<SupplierRow>('SELECT country,service FROM suppliers'),
+    all<SupplierRow>('SELECT id,name,country,service,contact_name,contact_email,contact_phone FROM suppliers'),
     all<DocumentRow>('SELECT expiry_date FROM documents'),
     all<TaskRow>('SELECT stage,created_at FROM tasks'),
     all<FeedbackRow>('SELECT supplier_name,overall_rating FROM supplier_feedback'),
