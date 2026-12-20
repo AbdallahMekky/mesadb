@@ -43,11 +43,9 @@ function activateWithKeyboard(event: KeyboardEvent<SVGElement>, onActivate: () =
 
 export function InteractiveMarketMap({
   mapped,
-  unmapped,
   markets,
 }: {
   mapped: AnalyticsData['mappedMarkets'];
-  unmapped: AnalyticsData['unmappedMarkets'];
   markets: AnalyticsData['marketDetails'];
 }) {
   const [selection, setSelection] = useState<MarketSelection | null>(null);

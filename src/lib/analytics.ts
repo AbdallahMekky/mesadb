@@ -46,7 +46,6 @@ export type AnalyticsData = {
   supplierHierarchy: MarketGroup[];
   marketDetails: MarketDetail[];
   mappedMarkets: { label: string; value: number; latitude: number; longitude: number }[];
-  unmappedMarkets: { label: string; value: number }[];
   stages: { label: string; value: number }[];
   monthlyTasks: { label: string; value: number }[];
   stageFlows: { from: string; to: string; value: number }[];
@@ -132,7 +131,6 @@ export async function analyticsData(): Promise<AnalyticsData> {
     suppliers: MarketSupplier[];
   }>();
   const mappedMarkets = new Map<string, { value: number; latitude: number; longitude: number }>();
-  const unmappedMarkets = new Map<string, number>();
   for (const supplier of suppliers) {
     const rawCountry = supplier.country?.trim() || 'Unspecified';
     const market = countryName(rawCountry);
@@ -164,7 +162,7 @@ export async function analyticsData(): Promise<AnalyticsData> {
       const current = mappedMarkets.get(market) || { value: 0, ...coordinates };
       current.value++;
       mappedMarkets.set(market, current);
-    } else increment(unmappedMarkets, market);
+    }
   }
   for (const task of tasks) {
     const stage = STAGE_NAMES[task.stage as Stage] || task.stage;
@@ -283,7 +281,6 @@ export async function analyticsData(): Promise<AnalyticsData> {
     return from || STAGE_ORDER.findIndex(stage => STAGE_NAMES[stage] === a.to) - STAGE_ORDER.findIndex(stage => STAGE_NAMES[stage] === b.to);
   });
   const mappedMarketData = [...mappedMarkets].map(([label, point]) => ({ label, ...point })).sort((a, b) => a.label.localeCompare(b.label));
-  const unmappedMarketData = [...unmappedMarkets].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
   const ratingDistribution = [5, 4, 3, 2, 1].map(rating => ({
     label: `${rating} ${rating === 1 ? 'star' : 'stars'}`,
     value: ratingCounts.get(rating) || 0,
@@ -304,7 +301,6 @@ export async function analyticsData(): Promise<AnalyticsData> {
     supplierHierarchy: hierarchyData,
     marketDetails: marketDetailData,
     mappedMarkets: mappedMarketData,
-    unmappedMarkets: unmappedMarketData,
     stages: stageData,
     monthlyTasks: monthBuckets.map(({ label, value }) => ({ label, value })),
     stageFlows: orderedFlows,

@@ -90,7 +90,7 @@ export default async function AnalyticsPage() {
       </ChartCard>
 
       <ChartCard kicker="Geography · regional coverage" title="Supplier markets · North Africa & Middle East">
-        <InteractiveMarketMap mapped={data.mappedMarkets} unmapped={data.unmappedMarkets} markets={data.marketDetails} />
+        <InteractiveMarketMap mapped={data.mappedMarkets} markets={data.marketDetails} />
       </ChartCard>
 
       <section className="grid gap-4 lg:grid-cols-2">
