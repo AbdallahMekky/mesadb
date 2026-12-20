@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#102a36' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#f2f2f7' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const savedTheme = (await cookies()).get('mesa-theme')?.value;

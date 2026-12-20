@@ -48,6 +48,7 @@ const ICON_PATHS: Record<string, string> = {
   quote: 'M5 2.8h7l4 4V17a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3.8a1 1 0 0 1 1-1ZM12 3v4h4M7 11h6M7 14h4',
   people: 'M13 18v-1.5a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3V18M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM14 4.2a3 3 0 0 1 0 5.8M17 13.5a3 3 0 0 1 2 3V18',
   key: 'M13.5 6.5a4 4 0 1 1-7.7 1.6 4 4 0 0 1 7.7-1.6ZM10 10l7 7M14 14l2-2M16 16l2-2',
+  more: 'M4.5 10h.01M10 10h.01M15.5 10h.01',
 };
 
 function NavIcon({ name }: { name: string }) {
@@ -119,6 +120,44 @@ function SidebarContent({ role, username, pathname, onNavigate }: { role: Role; 
   );
 }
 
+function MobileTabBar({ pathname, menuOpen, onMore }: { pathname: string; menuOpen: boolean; onMore: () => void }) {
+  const items = [
+    { href: '/', label: 'Home', icon: 'home' },
+    { href: '/analytics', label: 'Analytics', icon: 'chart' },
+    { href: '/countries', label: 'Suppliers', icon: 'globe' },
+    { href: '/tasks', label: 'Tasks', icon: 'checklist' },
+  ];
+
+  return (
+    <nav aria-label="Quick navigation" className="mobile-tabbar print:hidden">
+      {items.map(item => {
+        const active = item.href === '/' ? pathname === '/' : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            className="mobile-tab-link"
+          >
+            <NavIcon name={item.icon} />
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
+      <button
+        type="button"
+        className="mobile-tab-link"
+        aria-expanded={menuOpen}
+        aria-controls="mobile-sidebar"
+        onClick={onMore}
+      >
+        <NavIcon name="more" />
+        <span>More</span>
+      </button>
+    </nav>
+  );
+}
+
 export function DeskNav({ role, username }: { role: Role; username: string }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -133,24 +172,10 @@ export function DeskNav({ role, username }: { role: Role; username: string }) {
 
       <header className="mobile-appbar print:hidden">
         <Brand />
-        <div className="flex items-center gap-1">
-          <ThemeToggle />
-          <button
-            type="button"
-            className="mobile-menu-button"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-sidebar"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            onClick={() => setMenuOpen(open => !open)}
-          >
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5">
-              {menuOpen
-                ? <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                : <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />}
-            </svg>
-          </button>
-        </div>
+        <ThemeToggle />
       </header>
+
+      <MobileTabBar pathname={pathname} menuOpen={menuOpen} onMore={() => setMenuOpen(open => !open)} />
 
       {menuOpen && (
         <div className="mobile-sidebar-overlay">

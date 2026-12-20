@@ -2,7 +2,7 @@ import type { AnalyticsData } from '@/lib/analytics';
 
 type ChartItem = { label: string; value: number; color?: string };
 
-export const ANALYTICS_COLORS = ['#2f78ee', '#168f78', '#d28a24', '#7659c8', '#d45370', '#198da5', '#64748b'];
+export const ANALYTICS_COLORS = ['#007aff', '#34c759', '#ff9f0a', '#af52de', '#ff375f', '#5ac8fa', '#8e8e93'];
 const COLORS = ANALYTICS_COLORS;
 
 export function DonutChart({ items, label }: { items: ChartItem[]; label: string }) {
