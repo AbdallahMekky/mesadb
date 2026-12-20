@@ -110,6 +110,12 @@ database immediately; no redeploy is needed.
 Environment variables only take effect on a new deployment:
 **Deployments → ⋯ on the latest → Redeploy** (or push any commit).
 
+For older Vercel projects, enable **Settings → Advanced → Skew Protection** and
+**Settings → Environment Variables → Enable access to System Environment Variables**.
+Skew Protection keeps Server Action requests on the deployment that served the page,
+avoiding failures when a deployment changes while a page is still open. It is available
+on Vercel Pro and Enterprise plans.
+
 ## 9. Create the administrator
 
 1. Open `https://<your-project>.vercel.app/setup`.
@@ -172,6 +178,7 @@ If you need existing users, tasks and feedback rather than a fresh start:
 | Uploads fail with a token or access error                   | The Blob store was created **Public**. Create a new **Private** store and reconnect it.               |
 | Signed out immediately after login on a custom domain       | The site is being served over plain HTTP. Use the HTTPS URL.                                          |
 | "Invalid origin" on saves                                   | A proxy or CDN in front of Vercel is rewriting the `Host` header. Serve the app directly from Vercel. |
+| "Failed to find Server Action" after a deployment           | Refresh the page and retry. Enable Vercel Skew Protection (step 8) so open pages stay on their original deployment. |
 | `/setup` says "Invalid setup details"                       | The code must match `SETUP_TOKEN` exactly; redeploy after changing it.                                |
 
 Logs: Vercel project → **Logs** (runtime errors are logged with their stack trace; users only see

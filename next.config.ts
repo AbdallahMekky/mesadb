@@ -9,6 +9,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  deploymentId: process.env.VERCEL_DEPLOYMENT_ID,
   // Server Actions (login / setup) only accept small form posts.
   experimental: { serverActions: { bodySizeLimit: '1mb' } },
   async headers() {
