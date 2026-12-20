@@ -2,17 +2,43 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { AuthShell } from '@/components/auth-shell';
 import { hasAnyUser } from '@/lib/accounts';
+import { isDbConfigured } from '@/lib/db';
+import { isSessionConfigured } from '@/lib/session';
 import { SetupForm } from './setup-form';
 
 export const metadata: Metadata = { title: 'Set up administrator' };
 
 export default async function SetupPage() {
   await connection(); // always evaluated at request time
-  const done = await hasAnyUser();
+  let done = false;
+  let unavailable: string | null = null;
+
+  if (!isDbConfigured()) {
+    unavailable = 'TURSO_DATABASE_URL is missing. Add the Turso database environment variables to this Vercel project and redeploy.';
+  } else {
+    try {
+      done = await hasAnyUser();
+    } catch (error) {
+      console.error('Unable to read the administrator setup state from the database.', error);
+      unavailable = 'MESA could not read the database. Check the Turso connection and confirm that npm run db:migrate has been run against this database.';
+    }
+  }
+  if (!unavailable && !isSessionConfigured()) {
+    unavailable = 'SESSION_SECRET is missing. Add it to this Vercel project and redeploy before signing in.';
+  }
+  if (!unavailable && !done && !process.env.SETUP_TOKEN) {
+    unavailable = 'SETUP_TOKEN is missing. Add it to this Vercel project and redeploy before creating the administrator.';
+  }
+
   return (
     <AuthShell>
       <h1 className="mt-1 mb-1 text-3xl">Administrator setup</h1>
-      {done ? (
+      {unavailable ? (
+        <div role="alert" className="mt-4 rounded-lg border border-brand/20 bg-brand-soft p-4 text-brand-dark">
+          <h2 className="mb-2 text-lg">Setup unavailable</h2>
+          <p>{unavailable}</p>
+        </div>
+      ) : done ? (
         <p className="text-muted">Setup is complete. <a className="link" href="/login">Sign in</a>.</p>
       ) : (
         <>

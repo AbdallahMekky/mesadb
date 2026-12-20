@@ -21,8 +21,9 @@ git push -u origin main
 1. In Vercel, click **Add New… → Project** and import the GitHub repository.
 2. Vercel detects **Next.js** automatically. Leave the build settings at their defaults:
    - Build command `next build`, output handled by Vercel, install `npm install`.
-3. Click **Deploy**. The first deploy builds fine without a database; the site will answer
-   *"Site configuration incomplete"* until steps 3–6 are done. That is expected.
+3. Click **Deploy**. The first deploy builds without a database. `/setup` will show which
+   database or app configuration is missing until steps 3–6 are complete; authenticated APIs
+   will answer _"Site configuration incomplete"_. That is expected.
 
 ## 3. Add the database (Turso)
 
@@ -30,12 +31,12 @@ git push -u origin main
 2. Pick a plan and a region close to your users (and close to the Vercel Functions region,
    see step 9), create the database and **connect it to this project** for all environments.
 3. Vercel adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` automatically
-   (check **Settings → Environment Variables**).
+   (check **Settings → Environment Variables**)
 
 ## 4. Add file storage (private Vercel Blob)
 
 1. **Storage** tab → **Create** → **Blob**.
-2. Set access to **Private**. *This cannot be changed later.* Feedback attachments, licences and
+2. Set access to **Private**. _This cannot be changed later._ Feedback attachments, licences and
    headshots must not be publicly reachable.
 3. Connect it to the project for all environments. Confirm `BLOB_READ_WRITE_TOKEN` now appears
    under **Settings → Environment Variables**. The app needs it to issue browser upload tokens.
@@ -44,15 +45,15 @@ git push -u origin main
 
 **Settings → Environment Variables**, scope **Production** (and Preview if you use previews):
 
-| Name | Value | Notes |
-|---|---|---|
-| `SESSION_SECRET` | output of `openssl rand -base64 32` | Signs login cookies. Changing it signs everyone out. |
-| `SETUP_TOKEN` | output of `openssl rand -base64 32` | One-time code for `/setup`. Keep it private. |
-| `MCP_TOKEN` | output of `openssl rand -base64 32` | Optional. Only if you use the `/mcp` sync endpoint. |
-| `CRON_SECRET` | output of `openssl rand -base64 32` | Authenticates the scheduled compliance reminder endpoint. |
-| `RESEND_API_KEY` | Resend API key | Sends compliance reminder digests. |
-| `COMPLIANCE_FROM_EMAIL` | Verified sender address | Must be verified with Resend. |
-| `COMPLIANCE_NOTIFY_EMAIL` | Recipient email address | Receives the reminder digest and supplier email drafts. |
+| Name                      | Value                               | Notes                                                     |
+| ------------------------- | ----------------------------------- | --------------------------------------------------------- |
+| `SESSION_SECRET`          | output of `openssl rand -base64 32` | Signs login cookies. Changing it signs everyone out.      |
+| `SETUP_TOKEN`             | output of `openssl rand -base64 32` | One-time code for `/setup`. Keep it private.              |
+| `MCP_TOKEN`               | output of `openssl rand -base64 32` | Optional. Only if you use the `/mcp` sync endpoint.       |
+| `CRON_SECRET`             | output of `openssl rand -base64 32` | Authenticates the scheduled compliance reminder endpoint. |
+| `RESEND_API_KEY`          | Resend API key                      | Sends compliance reminder digests.                        |
+| `COMPLIANCE_FROM_EMAIL`   | Verified sender address             | Must be verified with Resend.                             |
+| `COMPLIANCE_NOTIFY_EMAIL` | Recipient email address             | Receives the reminder digest and supplier email drafts.   |
 
 Mark them **Sensitive**.
 
@@ -131,15 +132,15 @@ If you need existing users, tasks and feedback rather than a fresh start:
 
 ## Troubleshooting
 
-| Symptom | Fix |
-|---|---|
-| "Site configuration incomplete" | `TURSO_DATABASE_URL` or `SESSION_SECRET` missing → add it and **redeploy**. |
-| 500 errors right after deploy; logs mention `no such table` | Run step 6 (`npm run db:migrate`) against production. |
-| "Document storage is unavailable" | No `BLOB_READ_WRITE_TOKEN`: connect the Blob store (step 4) and redeploy. |
-| Uploads fail with a token or access error | The Blob store was created **Public**. Create a new **Private** store and reconnect it. |
-| Signed out immediately after login on a custom domain | The site is being served over plain HTTP. Use the HTTPS URL. |
-| "Invalid origin" on saves | A proxy or CDN in front of Vercel is rewriting the `Host` header. Serve the app directly from Vercel. |
-| `/setup` says "Invalid setup details" | The code must match `SETUP_TOKEN` exactly; redeploy after changing it. |
+| Symptom                                                     | Fix                                                                                                   |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| "Site configuration incomplete"                             | `TURSO_DATABASE_URL` or `SESSION_SECRET` missing → add it and **redeploy**.                           |
+| 500 errors right after deploy; logs mention `no such table` | Run step 6 (`npm run db:migrate`) against production.                                                 |
+| "Document storage is unavailable"                           | No `BLOB_READ_WRITE_TOKEN`: connect the Blob store (step 4) and redeploy.                             |
+| Uploads fail with a token or access error                   | The Blob store was created **Public**. Create a new **Private** store and reconnect it.               |
+| Signed out immediately after login on a custom domain       | The site is being served over plain HTTP. Use the HTTPS URL.                                          |
+| "Invalid origin" on saves                                   | A proxy or CDN in front of Vercel is rewriting the `Host` header. Serve the app directly from Vercel. |
+| `/setup` says "Invalid setup details"                       | The code must match `SETUP_TOKEN` exactly; redeploy after changing it.                                |
 
 Logs: Vercel project → **Logs** (runtime errors are logged with their stack trace; users only see
 "Request failed").
