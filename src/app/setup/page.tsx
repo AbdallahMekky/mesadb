@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { AuthShell } from '@/components/auth-shell';
 import { hasAnyUser } from '@/lib/accounts';
-import { isDbConfigured } from '@/lib/db';
+import { getDbConfigurationIssue } from '@/lib/db';
 import { isSessionConfigured } from '@/lib/session';
 import { SetupForm } from './setup-form';
 
@@ -12,9 +12,12 @@ export default async function SetupPage() {
   await connection(); // always evaluated at request time
   let done = false;
   let unavailable: string | null = null;
+  const dbConfigurationIssue = getDbConfigurationIssue();
 
-  if (!isDbConfigured()) {
+  if (dbConfigurationIssue === 'missing') {
     unavailable = 'TURSO_DATABASE_URL is missing. Add the Turso database environment variables to this Vercel project and redeploy.';
+  } else if (dbConfigurationIssue === 'not-remote') {
+    unavailable = 'TURSO_DATABASE_URL must point to a persistent remote database (libsql:// or https://) in production. Local file databases are temporary on Vercel and lose accounts between deployments.';
   } else {
     try {
       done = await hasAnyUser();

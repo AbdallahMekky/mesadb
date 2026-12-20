@@ -6,14 +6,26 @@ import { createClient, type Client, type InArgs, type InStatement, type ResultSe
  */
 let client: Client | undefined;
 
+export type DbConfigurationIssue = 'missing' | 'not-remote' | null;
+
+export function getDbConfigurationIssue(): DbConfigurationIssue {
+  const url = process.env.TURSO_DATABASE_URL;
+  if (!url) return 'missing';
+  if (process.env.NODE_ENV === 'production' && !/^(libsql|https):\/\//i.test(url)) return 'not-remote';
+  return null;
+}
+
 export function isDbConfigured() {
-  return Boolean(process.env.TURSO_DATABASE_URL);
+  return getDbConfigurationIssue() === null;
 }
 
 export function db(): Client {
   if (!client) {
     const url = process.env.TURSO_DATABASE_URL;
     if (!url) throw new Error('TURSO_DATABASE_URL is not configured');
+    if (getDbConfigurationIssue() === 'not-remote') {
+      throw new Error('TURSO_DATABASE_URL must use a persistent remote database URL (libsql:// or https://) in production.');
+    }
     client = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN || undefined });
   }
   return client;

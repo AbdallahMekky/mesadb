@@ -33,6 +33,11 @@ git push -u origin main
 3. Vercel adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` automatically
    (check **Settings → Environment Variables**)
 
+Use the connected Turso database's persistent `libsql://` URL in Production (and Preview
+if you deploy previews). Never set `TURSO_DATABASE_URL=file:local.db` on Vercel: serverless
+instances have temporary filesystems, so accounts created there can disappear on a new
+deployment or when an instance is replaced.
+
 ## 4. Add file storage (private Vercel Blob)
 
 1. **Storage** tab → **Create** → **Blob**.
@@ -179,6 +184,7 @@ If you need existing users, tasks and feedback rather than a fresh start:
 | Signed out immediately after login on a custom domain       | The site is being served over plain HTTP. Use the HTTPS URL.                                          |
 | "Invalid origin" on saves                                   | A proxy or CDN in front of Vercel is rewriting the `Host` header. Serve the app directly from Vercel. |
 | "Failed to find Server Action" after a deployment           | Refresh the page and retry. Enable Vercel Skew Protection (step 8) so open pages stay on their original deployment. |
+| `/setup` offers setup again after a fresh page load | Verify the deployment connects to the same Turso database; a persistent `libsql://` database retains the admin row. |
 | `/setup` says "Invalid setup details"                       | The code must match `SETUP_TOKEN` exactly; redeploy after changing it.                                |
 
 Logs: Vercel project → **Logs** (runtime errors are logged with their stack trace; users only see
