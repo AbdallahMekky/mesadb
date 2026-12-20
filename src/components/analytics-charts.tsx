@@ -301,6 +301,12 @@ export function MarketMap({ mapped, unmapped }: { mapped: AnalyticsData['mappedM
     x: (longitude - west) / (east - west) * width,
     y: (north - latitude) / (north - south) * height,
   });
+  const labelOffsets: Record<string, { x: number; y: number }> = {
+    Algeria: { x: 14, y: -9 },
+    Jordan: { x: 14, y: -10 },
+    'Saudi Arabia': { x: 14, y: 18 },
+    'United Arab Emirates': { x: 14, y: -10 },
+  };
   const mapMarkets = mapped.filter(point => codeByMarket[point.label]);
 
   return (
@@ -333,12 +339,25 @@ export function MarketMap({ mapped, unmapped }: { mapped: AnalyticsData['mappedM
           })}
           {mapMarkets.map(point => {
             const position = project(point.longitude, point.latitude);
+            const labelOffset = labelOffsets[point.label] || { x: 13, y: -10 };
             return (
               <g key={point.label}>
                 <circle cx={position.x} cy={position.y} r="11" fill="#c97082" fillOpacity="0.94" stroke="white" strokeWidth="2.5">
                   <title>{`${point.label}: ${point.value} suppliers`}</title>
                 </circle>
                 <text x={position.x} y={position.y + 3.5} textAnchor="middle" fill="white" className="text-[9px] font-bold">{point.value}</text>
+                <text
+                  x={position.x + labelOffset.x}
+                  y={position.y + labelOffset.y}
+                  fill="#3f5261"
+                  stroke="#f4f8fa"
+                  strokeWidth="3"
+                  paintOrder="stroke"
+                  strokeLinejoin="round"
+                  className="text-[11px] font-semibold"
+                >
+                  {point.label}
+                </text>
               </g>
             );
           })}
