@@ -1,9 +1,43 @@
+import Link from 'next/link';
 import type { AnalyticsData } from '@/lib/analytics';
 
 type ChartItem = { label: string; value: number; color?: string };
 
-export const ANALYTICS_COLORS = ['#007aff', '#34c759', '#ff9f0a', '#af52de', '#ff375f', '#5ac8fa', '#8e8e93'];
+export const ANALYTICS_COLORS = [
+  'var(--color-chart-1)',
+  'var(--color-chart-2)',
+  'var(--color-chart-3)',
+  'var(--color-chart-4)',
+  'var(--color-chart-5)',
+  'var(--color-chart-6)',
+  'var(--color-chart-7)',
+];
 const COLORS = ANALYTICS_COLORS;
+const MARKET_PALETTE = [
+  { fill: 'var(--color-chart-1-soft)', accent: 'var(--color-chart-1)' },
+  { fill: 'var(--color-chart-2-soft)', accent: 'var(--color-chart-2)' },
+  { fill: 'var(--color-chart-3-soft)', accent: 'var(--color-chart-3)' },
+  { fill: 'var(--color-chart-4-soft)', accent: 'var(--color-chart-4)' },
+  { fill: 'var(--color-chart-5-soft)', accent: 'var(--color-chart-5)' },
+  { fill: 'var(--color-chart-6-soft)', accent: 'var(--color-chart-6)' },
+];
+
+function EmptyChart({ title, description, action }: { title: string; description: string; action?: { href: string; label: string } }) {
+  return (
+    <div role="status" className="analytics-empty-state">
+      <span aria-hidden="true" className="analytics-empty-mark">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M3 16.5h14M5.5 13V9m4.5 4V4m4.5 9V7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <div>
+        <p className="text-sm font-semibold text-ink">{title}</p>
+        <p className="mt-1 max-w-md text-xs leading-relaxed text-muted">{description}</p>
+      </div>
+      {action && <Link href={action.href} className="btn btn-secondary btn-sm">{action.label}</Link>}
+    </div>
+  );
+}
 
 export function DonutChart({ items, label }: { items: ChartItem[]; label: string }) {
   const total = items.reduce((sum, item) => sum + item.value, 0);
@@ -54,7 +88,7 @@ export function DonutChart({ items, label }: { items: ChartItem[]; label: string
 }
 export function BarListChart({ items, label }: { items: ChartItem[]; label: string }) {
   const max = Math.max(1, ...items.map(item => item.value));
-  if (!items.length) return <p className="py-8 text-center text-sm text-muted">No data recorded yet.</p>;
+  if (!items.length) return <EmptyChart title="No activity to show yet" description="Once this part of your workspace has data, it will appear here." />;
   return (
     <ul aria-label={label} className="grid gap-4">
       {items.map((item, index) => (
@@ -77,7 +111,7 @@ export function BarListChart({ items, label }: { items: ChartItem[]; label: stri
 
 export function TrendChart({ items, label }: { items: ChartItem[]; label: string }) {
   if (!items.some(item => item.value > 0)) {
-    return <p className="py-10 text-center text-sm text-muted">No requests have been recorded in this period yet.</p>;
+    return <EmptyChart title="Your request trend starts here" description="Create a request to see activity and momentum across the last 12 months." action={{ href: '/tasks', label: 'Open task tracker' }} />;
   }
   const width = 640, height = 220, left = 38, right = 12, top = 14, bottom = 34;
   const plotWidth = width - left - right, plotHeight = height - top - bottom;
@@ -131,11 +165,11 @@ export function TrendChart({ items, label }: { items: ChartItem[]; label: string
 export function TreeMapChart({ groups }: { groups: AnalyticsData['supplierHierarchy'] }) {
   const width = 900, height = 270, gap = 3;
   const total = groups.reduce((sum, group) => sum + group.value, 0);
-  if (!total) return <p className="py-8 text-center text-sm text-muted">No supplier hierarchy to display yet.</p>;
+  if (!total) return <EmptyChart title="No supplier coverage to map yet" description="Add suppliers to see how your markets and services fit together." />;
   let x = 0;
-  const palette = COLORS;
   const cells = groups.flatMap((group, groupIndex) => {
     const groupWidth = group.value / total * width;
+    const palette = MARKET_PALETTE[groupIndex % MARKET_PALETTE.length];
     let y = 0;
     const children = group.services.map(service => {
       const cellHeight = service.value / group.value * height;
@@ -147,7 +181,8 @@ export function TreeMapChart({ groups }: { groups: AnalyticsData['supplierHierar
         label: service.label,
         market: group.label,
         value: service.value,
-        color: palette[groupIndex % palette.length],
+        fill: palette.fill,
+        accent: palette.accent,
       };
       y += cellHeight;
       return cell;
@@ -161,16 +196,16 @@ export function TreeMapChart({ groups }: { groups: AnalyticsData['supplierHierar
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Supplier treemap. ${cells.map(cell => `${cell.market}, ${cell.label}: ${cell.value}`).join('; ')}`} className="w-full rounded-xl">
         {cells.map((cell, index) => (
           <g key={`${cell.market}-${cell.label}`}>
-            <rect className="analytics-tile" x={cell.x} y={cell.y} width={cell.width} height={cell.height} rx="5" fill={cell.color} opacity={0.94} />
+            <rect className="analytics-tile" x={cell.x} y={cell.y} width={cell.width} height={cell.height} rx="8" fill={cell.fill} stroke={cell.accent} strokeOpacity="0.28" strokeWidth="1.5" />
             <title>{`${cell.market} · ${cell.label}: ${cell.value} suppliers`}</title>
             {cell.width > 84 && cell.height > 28 && (
               <>
-                <text x={cell.x + 10} y={cell.y + 20} fill="white" className="text-[12px] font-bold">{cell.market}</text>
-                <text x={cell.x + 10} y={cell.y + 38} fill="white" opacity="0.8" className="text-[11px]">{cell.label} · {cell.value}</text>
+                <text x={cell.x + 10} y={cell.y + 20} fill="var(--color-ink)" className="text-[12px] font-bold">{cell.market}</text>
+                <text x={cell.x + 10} y={cell.y + 38} fill="var(--color-muted)" className="text-[11px]">{cell.label} · {cell.value}</text>
               </>
             )}
             {cell.width <= 84 && cell.height > 20 && (
-              <text x={cell.x + cell.width / 2} y={cell.y + cell.height / 2 + 4} textAnchor="middle" fill="white" className="text-[10px] font-bold">{index + 1}</text>
+              <text x={cell.x + cell.width / 2} y={cell.y + cell.height / 2 + 4} textAnchor="middle" fill="var(--color-ink)" className="text-[10px] font-bold">{index + 1}</text>
             )}
           </g>
         ))}
@@ -178,7 +213,7 @@ export function TreeMapChart({ groups }: { groups: AnalyticsData['supplierHierar
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
         {groups.map((group, index) => (
           <span key={group.label} className="inline-flex items-center gap-1.5">
-            <span className="size-2 rounded-sm" style={{ backgroundColor: palette[index % palette.length] }} />
+            <span className="size-2 rounded-full" style={{ backgroundColor: MARKET_PALETTE[index % MARKET_PALETTE.length].accent }} />
             {group.label} <strong className="text-ink">{group.value}</strong>
           </span>
         ))}
@@ -188,7 +223,7 @@ export function TreeMapChart({ groups }: { groups: AnalyticsData['supplierHierar
 }
 
 export function RelationshipScatter({ items }: { items: AnalyticsData['supplierPerformance'] }) {
-  if (!items.length) return <p className="py-10 text-center text-sm text-muted">Add supplier feedback to compare rating and review volume.</p>;
+  if (!items.length) return <EmptyChart title="No supplier ratings yet" description="Record feedback to compare supplier ratings with review volume." />;
   const width = 640, height = 260, left = 44, right = 18, top = 16, bottom = 38;
   const plotWidth = width - left - right, plotHeight = height - top - bottom;
   const maxReviews = Math.max(1, ...items.map(item => item.count));
@@ -233,7 +268,7 @@ export function RelationshipScatter({ items }: { items: AnalyticsData['supplierP
 }
 
 export function FlowChart({ items }: { items: AnalyticsData['stageFlows'] }) {
-  if (!items.length) return <p className="py-8 text-center text-sm text-muted">Workflow transitions will appear here as requests move through stages.</p>;
+  if (!items.length) return <EmptyChart title="No workflow movement yet" description="As requests move through stages, their progress will be visualized here." />;
   const width = 720, height = 300, top = 24, bottom = 24;
   const fromNodes = [...new Set(items.map(item => item.from))];
   const toNodes = [...new Set(items.map(item => item.to))];

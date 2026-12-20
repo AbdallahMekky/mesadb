@@ -138,14 +138,14 @@ export default async function AnalyticsPage() {
         <ChartCard kicker="Document health" title="Compliance portfolio">
           <DonutChart items={data.documentHealth.map((item, index) => ({
             ...item,
-            color: [ANALYTICS_COLORS[1], ANALYTICS_COLORS[3], ANALYTICS_COLORS[0], '#7a8995'][index],
+            color: [ANALYTICS_COLORS[1], ANALYTICS_COLORS[2], ANALYTICS_COLORS[4], ANALYTICS_COLORS[6]][index],
           }))} label="Documents by expiry status" />
           <p className="mt-4 text-xs leading-relaxed text-muted">Documents without a recorded expiry date cannot be included in renewal reminders.</p>
         </ChartCard>
         <ChartCard kicker="Distribution · renewal timing" title="Documents by expiry window">
           <BarListChart items={data.expiryBuckets.map((item, index) => ({
             ...item,
-            color: [ANALYTICS_COLORS[0], ANALYTICS_COLORS[3], ANALYTICS_COLORS[4], ANALYTICS_COLORS[1], ANALYTICS_COLORS[2], ANALYTICS_COLORS[5]][index],
+            color: [ANALYTICS_COLORS[4], ANALYTICS_COLORS[2], ANALYTICS_COLORS[2], ANALYTICS_COLORS[2], ANALYTICS_COLORS[1], ANALYTICS_COLORS[0]][index],
           }))} label="Document counts by time to expiry" />
           <p className="mt-4 text-xs leading-relaxed text-muted">Documents without a recorded date are excluded from these time windows.</p>
         </ChartCard>

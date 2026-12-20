@@ -74,7 +74,7 @@ export function InteractiveMarketMap({
           viewBox={`0 0 ${width} ${height}`}
           role="img"
           aria-label={`Interactive supplier map of North Africa and the Middle East. Click a country to see its suppliers. ${markets.map(market => `${market.name}: ${market.supplierCount} suppliers`).join('; ')}`}
-          className="w-full rounded-xl border border-line-soft bg-map-water"
+          className="market-map w-full rounded-2xl border border-line-soft"
         >
           <rect width={width} height={height} fill="var(--color-map-water)" />
           {[10, 20, 30, 40].map(latitude => {
@@ -121,8 +121,9 @@ export function InteractiveMarketMap({
                 aria-label={`${point.label}, ${point.value} suppliers. Show market details.`}
                 onClick={selectMarket}
                 onKeyDown={event => activateWithKeyboard(event, selectMarket)}
-                className="cursor-pointer"
+                className="market-map-marker cursor-pointer"
               >
+                <circle cx={position.x} cy={position.y} r="21" fill="var(--color-chart-primary)" fillOpacity="0.12" />
                 <circle cx={position.x} cy={position.y} r="12" fill="var(--color-chart-primary)" fillOpacity="0.95" stroke="white" strokeWidth="2.5" />
                 <text x={position.x} y={position.y + 3.5} textAnchor="middle" fill="white" className="pointer-events-none text-[9px] font-bold">{point.value}</text>
                 <title>{`${point.label}: ${point.value} suppliers`}</title>
@@ -200,11 +201,11 @@ export function InteractiveMarketMap({
             key={market.name}
             onClick={() => setSelection({ code: market.code, name: market.name })}
             aria-pressed={selection?.name === market.name}
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-colors ${
-              selection?.name === market.name ? 'border-brand/30 bg-brand-soft text-brand-ink' : 'border-line-soft bg-surface text-muted hover:border-line-strong hover:text-ink'
+            className={`market-map-chip inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-colors ${
+              selection?.name === market.name ? 'bg-accent-soft text-accent' : 'border-line-soft bg-surface text-muted hover:border-line-strong hover:text-ink'
             }`}
           >
-            <span className="size-2 rounded-full bg-brand" />
+            <span className="size-2 rounded-full bg-accent" />
             {market.name}<strong className="text-ink">{market.supplierCount}</strong>
           </button>
         ))}
