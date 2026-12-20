@@ -1,5 +1,4 @@
 import type { AnalyticsData } from '@/lib/analytics';
-import { MENA_MAP_COUNTRIES, MENA_MAP_VIEWBOX } from '@/lib/mena-map';
 
 type ChartItem = { label: string; value: number; color?: string };
 
@@ -53,7 +52,6 @@ export function DonutChart({ items, label }: { items: ChartItem[]; label: string
     </div>
   );
 }
-
 export function BarListChart({ items, label }: { items: ChartItem[]; label: string }) {
   const max = Math.max(1, ...items.map(item => item.value));
   if (!items.length) return <p className="py-8 text-center text-sm text-muted">No data recorded yet.</p>;
@@ -278,103 +276,6 @@ export function FlowChart({ items }: { items: AnalyticsData['stageFlows'] }) {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-export function MarketMap({ mapped, unmapped }: { mapped: AnalyticsData['mappedMarkets']; unmapped: AnalyticsData['unmappedMarkets'] }) {
-  if (!mapped.length && !unmapped.length) return <p className="py-8 text-center text-sm text-muted">No supplier market locations recorded yet.</p>;
-  const width = MENA_MAP_VIEWBOX.width, height = MENA_MAP_VIEWBOX.height;
-  const west = -18, east = 72, south = 4, north = 46;
-  const codeByMarket: Record<string, string> = {
-    'Algeria': 'DZA',
-    'Jordan': 'JOR',
-    'Saudi Arabia': 'SAU',
-    'United Arab Emirates': 'ARE',
-  };
-  const countsByCode = new Map<string, number>();
-  for (const point of mapped) {
-    const code = codeByMarket[point.label];
-    if (code) countsByCode.set(code, point.value);
-  }
-  const project = (longitude: number, latitude: number) => ({
-    x: (longitude - west) / (east - west) * width,
-    y: (north - latitude) / (north - south) * height,
-  });
-  const labelOffsets: Record<string, { x: number; y: number }> = {
-    Algeria: { x: 14, y: -9 },
-    Jordan: { x: 14, y: -10 },
-    'Saudi Arabia': { x: 14, y: 18 },
-    'United Arab Emirates': { x: 14, y: -10 },
-  };
-  const mapMarkets = mapped.filter(point => codeByMarket[point.label]);
-
-  return (
-    <div>
-      {mapMarkets.length > 0 && (
-        <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Supplier markets shown on a map of North Africa and the Middle East. ${mapMarkets.map(point => `${point.label}: ${point.value} suppliers`).join('; ')}`} className="w-full rounded-xl border border-line-soft bg-[#f4f8fa]">
-          <rect width={width} height={height} fill="#f4f8fa" />
-          {[10, 20, 30, 40].map(latitude => {
-            const y = project(0, latitude).y;
-            return <line key={`lat-${latitude}`} x1="0" x2={width} y1={y} y2={y} stroke="#e6edf1" strokeDasharray="2 7" />;
-          })}
-          {[-10, 10, 30, 50, 70].map(longitude => {
-            const x = project(longitude, 20).x;
-            return <line key={`lon-${longitude}`} x1={x} x2={x} y1="0" y2={height} stroke="#e6edf1" strokeDasharray="2 7" />;
-          })}
-          {MENA_MAP_COUNTRIES.map(country => {
-            const active = countsByCode.has(country.code);
-            return (
-              <path
-                key={`${country.code}-${country.name}`}
-                d={country.path}
-                fill={active ? '#cfe5dc' : '#e5ebef'}
-                stroke={active ? '#8db7a5' : '#fff'}
-                strokeWidth={active ? '1.6' : '1.1'}
-                strokeLinejoin="round"
-              >
-                <title>{country.name}</title>
-              </path>
-            );
-          })}
-          {mapMarkets.map(point => {
-            const position = project(point.longitude, point.latitude);
-            const labelOffset = labelOffsets[point.label] || { x: 13, y: -10 };
-            return (
-              <g key={point.label}>
-                <circle cx={position.x} cy={position.y} r="11" fill="#c97082" fillOpacity="0.94" stroke="white" strokeWidth="2.5">
-                  <title>{`${point.label}: ${point.value} suppliers`}</title>
-                </circle>
-                <text x={position.x} y={position.y + 3.5} textAnchor="middle" fill="white" className="text-[9px] font-bold">{point.value}</text>
-                <text
-                  x={position.x + labelOffset.x}
-                  y={position.y + labelOffset.y}
-                  fill="#3f5261"
-                  stroke="#f4f8fa"
-                  strokeWidth="3"
-                  paintOrder="stroke"
-                  strokeLinejoin="round"
-                  className="text-[11px] font-semibold"
-                >
-                  {point.label}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      )}
-      {(mapMarkets.length > 0 || unmapped.length > 0) && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {mapMarkets.map(point => (
-            <span key={point.label} className="inline-flex items-center gap-2 rounded-full border border-line-soft bg-white px-3 py-1.5 text-xs text-muted shadow-sm">
-              <span className="size-2 rounded-full bg-[#c97082]" />
-              {point.label}<strong className="text-ink">{point.value}</strong>
-            </span>
-          ))}
-          {unmapped.map(point => <span key={point.label} className="rounded-full bg-soft px-3 py-1.5 text-xs text-muted">{point.label} · {point.value} (not mapped)</span>)}
-        </div>
-      )}
-      <p className="mt-3 text-xs text-muted">Supplier markets are highlighted; marker numbers show supplier counts. Map boundaries: Natural Earth (public domain).</p>
     </div>
   );
 }

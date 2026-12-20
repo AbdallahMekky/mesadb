@@ -1,14 +1,39 @@
 import { all } from './db';
 import { countryName } from './format';
+import { MENA_MAP_COUNTRIES } from './mena-map';
 import { STAGE_NAMES, type Stage } from './types';
 
-type SupplierRow = { country: string | null; service: string | null };
+type SupplierRow = {
+  id: string;
+  name: string;
+  country: string | null;
+  service: string | null;
+  contact_name: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+};
 type DocumentRow = { expiry_date: string | null };
 type TaskRow = { stage: string; created_at: string };
 type FeedbackRow = { supplier_name: string; overall_rating: number };
 type TaskEventRow = { task_id: number; kind: string; detail_json: string };
 type ServiceGroup = { label: string; value: number };
 type MarketGroup = { label: string; value: number; services: ServiceGroup[] };
+type MarketSupplier = {
+  id: string;
+  name: string;
+  service: string;
+  contactName: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+};
+type MarketDetail = {
+  code: string | null;
+  name: string;
+  countryPath: string;
+  supplierCount: number;
+  services: ServiceGroup[];
+  suppliers: MarketSupplier[];
+};
 
 export type AnalyticsData = {
   supplierCount: number;
@@ -19,6 +44,7 @@ export type AnalyticsData = {
   countries: { label: string; value: number }[];
   services: { label: string; value: number }[];
   supplierHierarchy: MarketGroup[];
+  marketDetails: MarketDetail[];
   mappedMarkets: { label: string; value: number; latitude: number; longitude: number }[];
   unmappedMarkets: { label: string; value: number }[];
   stages: { label: string; value: number }[];
@@ -42,6 +68,20 @@ const MARKET_COORDINATES: Record<string, { latitude: number; longitude: number }
   Jordan: { latitude: 31.24, longitude: 36.51 },
   Algeria: { latitude: 28.03, longitude: 1.66 },
 };
+const MARKET_CODE_ALIASES: Record<string, string> = {
+  UAE: 'ARE',
+  'United Arab Emirates': 'ARE',
+  KSA: 'SAU',
+  'Saudi Arabia': 'SAU',
+};
+
+function mapCodeFor(rawCountry: string, label: string) {
+  const alias = MARKET_CODE_ALIASES[rawCountry] || MARKET_CODE_ALIASES[label];
+  if (alias) return alias;
+  const found = MENA_MAP_COUNTRIES.find(country => country.code === rawCountry)
+    || MENA_MAP_COUNTRIES.find(country => country.name.toLowerCase() === label.toLowerCase());
+  return found && found.code !== '-99' ? found.code : null;
+}
 
 function stageAfterEvent(event: TaskEventRow): Stage | null {
   switch (event.kind) {
@@ -85,6 +125,12 @@ export async function analyticsData(): Promise<AnalyticsData> {
   const services = new Map<string, number>();
   const stages = new Map<string, number>();
   const hierarchy = new Map<string, Map<string, number>>();
+  const marketDetails = new Map<string, {
+    code: string | null;
+    countryPath: string;
+    services: Map<string, number>;
+    suppliers: MarketSupplier[];
+  }>();
   const mappedMarkets = new Map<string, { value: number; latitude: number; longitude: number }>();
   const unmappedMarkets = new Map<string, number>();
   for (const supplier of suppliers) {
@@ -99,6 +145,20 @@ export async function analyticsData(): Promise<AnalyticsData> {
       hierarchy.set(market, marketServices);
     }
     increment(marketServices, service);
+    let detail = marketDetails.get(market);
+    if (!detail) {
+      detail = { code: mapCodeFor(rawCountry, market), countryPath: rawCountry, services: new Map(), suppliers: [] };
+      marketDetails.set(market, detail);
+    }
+    increment(detail.services, service);
+    detail.suppliers.push({
+      id: supplier.id,
+      name: supplier.name,
+      service,
+      contactName: supplier.contact_name,
+      contactEmail: supplier.contact_email,
+      contactPhone: supplier.contact_phone,
+    });
     const coordinates = MARKET_COORDINATES[rawCountry];
     if (coordinates) {
       const current = mappedMarkets.get(market) || { value: 0, ...coordinates };
@@ -190,6 +250,16 @@ export async function analyticsData(): Promise<AnalyticsData> {
       return { label, value: children.reduce((sum, item) => sum + item.value, 0), services: children };
     })
     .sort((a, b) => b.value - a.value);
+  const marketDetailData = [...marketDetails]
+    .map(([name, detail]) => ({
+      code: detail.code,
+      name,
+      countryPath: detail.countryPath,
+      supplierCount: detail.suppliers.length,
+      services: [...detail.services].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value),
+      suppliers: detail.suppliers.sort((a, b) => a.name.localeCompare(b.name)),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
   const flowCounts = new Map<string, { from: string; to: string; value: number }>();
   const lastStageByTask = new Map<number, Stage>();
   for (const event of taskEvents) {
@@ -232,6 +302,7 @@ export async function analyticsData(): Promise<AnalyticsData> {
     countries: countryData,
     services: serviceData,
     supplierHierarchy: hierarchyData,
+    marketDetails: marketDetailData,
     mappedMarkets: mappedMarketData,
     unmappedMarkets: unmappedMarketData,
     stages: stageData,

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
-import { ANALYTICS_COLORS, BarListChart, DonutChart, FlowChart, MarketMap, RelationshipScatter, TrendChart, TreeMapChart } from '@/components/analytics-charts';
+import { ANALYTICS_COLORS, BarListChart, DonutChart, FlowChart, RelationshipScatter, TrendChart, TreeMapChart } from '@/components/analytics-charts';
+import { InteractiveMarketMap } from '@/components/interactive-market-map';
 import { ButtonLink, PageHeading } from '@/components/ui';
 import { analyticsData } from '@/lib/analytics';
 
@@ -89,7 +90,7 @@ export default async function AnalyticsPage() {
       </ChartCard>
 
       <ChartCard kicker="Geography · regional coverage" title="Supplier markets · North Africa & Middle East">
-        <MarketMap mapped={data.mappedMarkets} unmapped={data.unmappedMarkets} />
+        <InteractiveMarketMap mapped={data.mappedMarkets} unmapped={data.unmappedMarkets} markets={data.marketDetails} />
       </ChartCard>
 
       <section className="grid gap-4 lg:grid-cols-2">
