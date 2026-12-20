@@ -37,7 +37,7 @@ export default async function SetupPage() {
     <AuthShell>
       <h1 className="mt-1 mb-1 text-3xl">Administrator setup</h1>
       {unavailable ? (
-        <div role="alert" className="mt-4 rounded-lg border border-brand/20 bg-brand-soft p-4 text-brand-dark">
+        <div role="alert" className="mt-4 rounded-lg border border-brand/20 bg-brand-soft p-4 text-brand-ink">
           <h2 className="mb-2 text-lg">Setup unavailable</h2>
           <p>{unavailable}</p>
         </div>

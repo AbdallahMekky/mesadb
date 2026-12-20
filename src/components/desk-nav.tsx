@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { Role } from '@/lib/types';
+import { ThemeToggle } from './theme-toggle';
 
 type NavItem = { href: string; label: string; icon: string; show?: (role: Role) => boolean };
 type NavGroup = { label: string; items: NavItem[] };
@@ -107,6 +108,7 @@ function SidebarContent({ role, username, pathname, onNavigate }: { role: Role; 
           <div className="truncate text-sm font-semibold text-white">{username}</div>
           <div className="mt-0.5 text-xs capitalize text-white/50">{role}</div>
         </div>
+        <ThemeToggle className="theme-toggle-dark" />
         <a href="/logout" className="sidebar-logout" aria-label="Sign out" title="Sign out">
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-[18px]">
             <path d="M8 3H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H8M12 6l4 4-4 4M7 10h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -131,20 +133,23 @@ export function DeskNav({ role, username }: { role: Role; username: string }) {
 
       <header className="mobile-appbar print:hidden">
         <Brand />
-        <button
-          type="button"
-          className="mobile-menu-button"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-sidebar"
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          onClick={() => setMenuOpen(open => !open)}
-        >
-          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5">
-            {menuOpen
-              ? <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-              : <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />}
-          </svg>
-        </button>
+        <div className="flex items-center gap-1">
+          <ThemeToggle className="theme-toggle-dark" />
+          <button
+            type="button"
+            className="mobile-menu-button"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-sidebar"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setMenuOpen(open => !open)}
+          >
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5">
+              {menuOpen
+                ? <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                : <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />}
+            </svg>
+          </button>
+        </div>
       </header>
 
       {menuOpen && (

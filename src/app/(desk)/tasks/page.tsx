@@ -19,7 +19,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
 
   if (typeof id === 'string' && /^\d+$/.test(id)) {
     const [detail, directory] = await Promise.all([getTaskDetail(id), supplierData()]);
-    if (!detail) return <div className="card text-brand-dark">Task not found. <Link href="/tasks" className="link">Back to all tasks</Link></div>;
+    if (!detail) return <div className="card text-brand-ink">Task not found. <Link href="/tasks" className="link">Back to all tasks</Link></div>;
     return (
       <TaskDetailView
         key={detail.task.id}

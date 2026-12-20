@@ -14,7 +14,7 @@ const REQUIRED: [string, RegExp][] = [
 ];
 
 function Flag({ tone, children }: { tone: 'warn' | 'expired' | 'ok'; children: React.ReactNode }) {
-  const styles = { warn: 'bg-amber-soft text-amber', expired: 'bg-brand-soft text-[#9b1830]', ok: 'bg-teal-soft text-teal-dark' }[tone];
+  const styles = { warn: 'bg-amber-soft text-amber', expired: 'bg-brand-soft text-brand-ink', ok: 'bg-teal-soft text-teal-dark' }[tone];
   return <span className={`inline-block rounded-full px-2.5 py-1 text-sm font-bold ${styles}`}>{children}</span>;
 }
 

@@ -8,7 +8,7 @@ export default async function HomePage() {
   const countries = sortedCountries(data.suppliers);
   return (
     <div>
-      <section className="dashboard-hero rounded-xl border border-line bg-white p-5 shadow-card sm:p-8">
+      <section className="dashboard-hero rounded-xl border border-line bg-surface p-5 shadow-card sm:p-8">
         <PageHeading kicker="Operations workspace" title="Find the right supplier, faster.">
           Browse suppliers by country or search services, documents and recorded rates across your directory.
         </PageHeading>

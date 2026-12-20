@@ -136,7 +136,7 @@ export function TaskDetailView({ detail, suppliers, editable, directUpload }: Pr
       </p>
       <ol className="my-4 flex flex-wrap gap-2" aria-label="Workflow stage">
         {FLOW.map(x => (
-          <li key={x} aria-current={task.stage === x ? 'step' : undefined} className="rounded-full bg-[#e8eff0] px-3 py-1.5 text-xs aria-[current=step]:bg-brand aria-[current=step]:text-white">
+          <li key={x} aria-current={task.stage === x ? 'step' : undefined} className="rounded-full bg-soft px-3 py-1.5 text-xs aria-[current=step]:bg-brand aria-[current=step]:text-white">
             {STAGE_NAMES[x]}
           </li>
         ))}

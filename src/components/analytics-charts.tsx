@@ -2,7 +2,7 @@ import type { AnalyticsData } from '@/lib/analytics';
 
 type ChartItem = { label: string; value: number; color?: string };
 
-export const ANALYTICS_COLORS = ['#c97082', '#5b9e8d', '#718fb0', '#d4a65f', '#9585b5', '#77a5b3', '#c98970'];
+export const ANALYTICS_COLORS = ['#b33a54', '#12745d', '#3d66af', '#925f14', '#7054a3', '#26778a', '#a75432'];
 const COLORS = ANALYTICS_COLORS;
 
 export function DonutChart({ items, label }: { items: ChartItem[]; label: string }) {
@@ -20,7 +20,7 @@ export function DonutChart({ items, label }: { items: ChartItem[]; label: string
   return (
     <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
       <svg viewBox="0 0 128 128" role="img" aria-label={`${label}. ${items.map(item => `${item.label}: ${item.value}`).join(', ')}`} className="size-36 shrink-0">
-        <circle cx="64" cy="64" r={radius} fill="none" stroke="#edf0f3" strokeWidth="13" />
+        <circle cx="64" cy="64" r={radius} fill="none" stroke="var(--color-chart-grid)" strokeWidth="13" />
         {segments.filter(segment => segment.value > 0).map(segment => (
           <circle
             key={segment.label}
@@ -63,8 +63,11 @@ export function BarListChart({ items, label }: { items: ChartItem[]; label: stri
             <span className="min-w-0 truncate text-muted">{item.label}</span>
             <strong className="shrink-0 tabular-nums">{item.value}</strong>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-soft" aria-hidden="true">
-            <div className="h-full rounded-full transition-[width]" style={{ width: `${item.value / max * 100}%`, backgroundColor: item.color || COLORS[index % COLORS.length] }} />
+          <div className="analytics-bar-track" aria-hidden="true">
+            <div
+              className="analytics-bar-fill rounded-full"
+              style={{ width: `${item.value / max * 100}%`, backgroundColor: item.color || COLORS[index % COLORS.length], animationDelay: `${index * 45}ms` }}
+            />
           </div>
         </li>
       ))}
@@ -86,23 +89,31 @@ export function TrendChart({ items, label }: { items: ChartItem[]; label: string
     y: top + plotHeight - item.value / ceiling * plotHeight,
   }));
   const path = points.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ');
+  const areaPath = `${path} L ${points.at(-1)!.x} ${top + plotHeight} L ${points[0].x} ${top + plotHeight} Z`;
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${label}. ${items.map(item => `${item.label}: ${item.value}`).join(', ')}`} className="w-full overflow-visible">
+      <defs>
+        <linearGradient id="analytics-trend-fill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="var(--color-brand)" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="var(--color-brand)" stopOpacity="0.01" />
+        </linearGradient>
+      </defs>
       {[0, 0.5, 1].map(fraction => {
         const y = top + plotHeight * fraction;
         const value = Math.round(ceiling * (1 - fraction));
         return (
           <g key={fraction}>
-            <line x1={left} x2={width - right} y1={y} y2={y} stroke="#e8edf0" strokeDasharray={fraction === 1 ? undefined : '3 5'} />
+            <line x1={left} x2={width - right} y1={y} y2={y} stroke="var(--color-chart-grid)" strokeDasharray={fraction === 1 ? undefined : '3 5'} />
             <text x={left - 9} y={y + 3} textAnchor="end" className="fill-muted text-[10px]">{value}</text>
           </g>
         );
       })}
-      <path d={path} fill="none" stroke="#c97082" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={areaPath} fill="url(#analytics-trend-fill)" />
+      <path d={path} fill="none" stroke="var(--color-brand)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
       {points.map(point => (
         <g key={point.label}>
-          <circle cx={point.x} cy={point.y} r="3.5" fill="#fff" stroke="#c97082" strokeWidth="2">
+          <circle cx={point.x} cy={point.y} r="3.5" fill="var(--color-surface)" stroke="var(--color-brand)" strokeWidth="2">
             <title>{`${point.label}: ${point.value} requests`}</title>
           </circle>
           <text x={point.x} y={height - 10} textAnchor="middle" className="fill-muted text-[9px]">{point.label}</text>
@@ -117,7 +128,7 @@ export function TreeMapChart({ groups }: { groups: AnalyticsData['supplierHierar
   const total = groups.reduce((sum, group) => sum + group.value, 0);
   if (!total) return <p className="py-8 text-center text-sm text-muted">No supplier hierarchy to display yet.</p>;
   let x = 0;
-  const palette = ['#b61931', '#187b65', '#284e6b', '#d39328', '#8b6caa', '#517c8f', '#c56b42'];
+  const palette = ['#b33a54', '#12745d', '#3d66af', '#925f14', '#7054a3', '#26778a', '#a75432'];
   const cells = groups.flatMap((group, groupIndex) => {
     const groupWidth = group.value / total * width;
     let y = 0;
@@ -145,7 +156,7 @@ export function TreeMapChart({ groups }: { groups: AnalyticsData['supplierHierar
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Supplier treemap. ${cells.map(cell => `${cell.market}, ${cell.label}: ${cell.value}`).join('; ')}`} className="w-full rounded-xl">
         {cells.map((cell, index) => (
           <g key={`${cell.market}-${cell.label}`}>
-            <rect x={cell.x} y={cell.y} width={cell.width} height={cell.height} rx="5" fill={cell.color} opacity={0.9} />
+            <rect className="analytics-tile" x={cell.x} y={cell.y} width={cell.width} height={cell.height} rx="5" fill={cell.color} opacity={0.94} />
             <title>{`${cell.market} · ${cell.label}: ${cell.value} suppliers`}</title>
             {cell.width > 84 && cell.height > 28 && (
               <>
@@ -190,7 +201,7 @@ export function RelationshipScatter({ items }: { items: AnalyticsData['supplierP
         const count = Math.round(maxReviews * (1 - fraction));
         return (
           <g key={fraction}>
-            <line x1={left} x2={width - right} y1={y} y2={y} stroke="#e8edf0" strokeDasharray={fraction === 1 ? undefined : '3 5'} />
+            <line x1={left} x2={width - right} y1={y} y2={y} stroke="var(--color-chart-grid)" strokeDasharray={fraction === 1 ? undefined : '3 5'} />
             <text x={left - 8} y={y + 3} textAnchor="end" className="fill-muted text-[10px]">{count}</text>
           </g>
         );
@@ -199,13 +210,13 @@ export function RelationshipScatter({ items }: { items: AnalyticsData['supplierP
         const x = left + (rating - 1) / 4 * plotWidth;
         return (
           <g key={rating}>
-            <line x1={x} x2={x} y1={top} y2={top + plotHeight} stroke="#f1f3f5" />
+            <line x1={x} x2={x} y1={top} y2={top + plotHeight} stroke="var(--color-chart-grid)" />
             <text x={x} y={height - 12} textAnchor="middle" className="fill-muted text-[10px]">{rating} star{rating === 1 ? '' : 's'}</text>
           </g>
         );
       })}
       {points.map(point => (
-        <circle key={point.name} cx={point.x} cy={point.y} r={Math.min(11, 5 + Math.sqrt(point.count) * 2)} fill="#187b65" fillOpacity="0.72" stroke="white" strokeWidth="2">
+        <circle key={point.name} cx={point.x} cy={point.y} r={Math.min(11, 5 + Math.sqrt(point.count) * 2)} fill="var(--color-teal)" fillOpacity="0.78" stroke="var(--color-surface)" strokeWidth="2">
           <title>{`${point.name}: ${point.average.toFixed(1)} / 5 from ${point.count} reviews`}</title>
         </circle>
       ))}

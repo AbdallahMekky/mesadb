@@ -7,7 +7,7 @@ export function SetupForm() {
   const [state, action, pending] = useActionState<SetupState, FormData>(setup, {});
   return (
     <form action={action} className="mt-2 space-y-4">
-      {state.error && <p role="alert" className="text-brand-dark">{state.error}</p>}
+      {state.error && <p role="alert" className="text-brand-ink">{state.error}</p>}
       <label className="block">One-time setup code<input name="code" type="password" required className="field" /></label>
       <label className="block">Admin username<input name="username" required defaultValue="omar.azmy" className="field" /></label>
       <label className="block">Admin email<input name="email" type="email" defaultValue="omar.azmy@mesa-risk.com" className="field" /></label>

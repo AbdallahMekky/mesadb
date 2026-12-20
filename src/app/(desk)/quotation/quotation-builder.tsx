@@ -124,7 +124,7 @@ function Preview({ q }: { q: Quote }) {
   const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="mt-6 mb-2 border-b border-line pb-2 text-base tracking-[0.08em]">{children}</h2>;
 
   return (
-    <article className="rounded-xl border border-line bg-white p-6 font-[Arial,sans-serif] text-sm leading-relaxed print:border-0 print:p-0">
+    <article className="rounded-xl border border-line bg-surface p-6 font-[Arial,sans-serif] text-sm leading-relaxed print:border-0 print:p-0">
       <div className="flex justify-between gap-5">
         <div className="font-extrabold tracking-[0.22em]">MESA<br /><span className="text-xs font-normal tracking-normal text-muted">MIDDLE EAST SECURITY ADVISORY L.L.C-FZ</span></div>
         <div className="text-right text-xs text-muted">Meydan Grandstand, Dubai, U.A.E.<br />info@mesa-risk.com<br />www.mesa-risk.com</div>
@@ -207,9 +207,9 @@ export function QuotationBuilder({ initial, loadError }: { initial: Quote | null
   return (
     <div>
       <p className="mb-5 text-muted print:hidden">Build a quotation using the MESA commercial proposal format. Enter verified prices manually, then download a branded PDF.</p>
-      {error && <div role="alert" className="mb-4 rounded-lg bg-brand-soft px-3.5 py-3 text-brand-dark print:hidden">{error}</div>}
+      {error && <div role="alert" className="mb-4 rounded-lg bg-brand-soft px-3.5 py-3 text-brand-ink print:hidden">{error}</div>}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[420px_1fr] print:block">
-        <div className="self-start rounded-xl border border-line bg-white p-6 print:hidden">
+        <div className="self-start rounded-xl border border-line bg-surface p-6 print:hidden">
           <h1 className="text-[1.7rem]">Quotation details</h1>
           <div className="mt-3 grid gap-3">
             {FIELD_SPECS.map(([key, label]) => (

@@ -91,7 +91,7 @@ export function CountryGrid({ suppliers, countries }: { suppliers: Supplier[]; c
       {countries.map(c => {
         const count = suppliers.filter(s => s.country === c).length;
         return (
-          <Link key={c} href={`/countries/${encodeURIComponent(c)}`} className="card block no-underline transition-shadow hover:border-[#b4c9ca] hover:shadow-lift">
+          <Link key={c} href={`/countries/${encodeURIComponent(c)}`} className="card block no-underline transition-shadow hover:border-line-strong hover:shadow-lift">
             <div className="eyebrow">{c}</div>
             <div className="mt-3.5 mb-0.5 text-3xl font-extrabold">{count}</div>
             <div className="text-muted">{count === 1 ? 'supplier' : 'suppliers'}</div>

@@ -112,7 +112,7 @@ export function RequestForm(props: Props) {
               <legend className="font-bold">Details required before task start</legend>
               <div className="mt-1 flex flex-wrap gap-2">
                 {REQUIREMENTS.map(r => (
-                  <label key={r} className="flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1.5">
+                  <label key={r} className="flex items-center gap-1.5 rounded-md bg-surface px-2.5 py-1.5">
                     <input
                       type="checkbox"
                       checked={s.requirements.includes(r)}

@@ -27,7 +27,7 @@ export function Notice({ tone = 'ok', children, className = '' }: { tone?: 'ok' 
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`mt-4 rounded-lg px-3.5 py-3 break-words whitespace-pre-wrap ${tone === 'error' ? 'bg-brand-soft text-brand-dark' : 'bg-teal-soft text-teal-dark'} ${className}`}
+      className={`mt-4 rounded-lg px-3.5 py-3 break-words whitespace-pre-wrap ${tone === 'error' ? 'bg-brand-soft text-brand-ink' : 'bg-teal-soft text-teal-dark'} ${className}`}
     >
       {children}
     </div>
