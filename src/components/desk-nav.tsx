@@ -13,6 +13,7 @@ const GROUPS: NavGroup[] = [
     label: 'Workspace',
     items: [
       { href: '/', label: 'Overview', icon: 'home' },
+      { href: '/analytics', label: 'Analytics', icon: 'chart' },
       { href: '/countries', label: 'Suppliers', icon: 'globe' },
       { href: '/compliance', label: 'Compliance', icon: 'document' },
       { href: '/feedback', label: 'Feedback', icon: 'chat' },
@@ -37,6 +38,7 @@ const GROUPS: NavGroup[] = [
 
 const ICON_PATHS: Record<string, string> = {
   home: 'M3 9.5 10 4l7 5.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1V9.5Z',
+  chart: 'M3 17.5h14M5.5 14V9M10 14V4M14.5 14V7',
   globe: 'M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM2 10h16M10 2a12 12 0 0 1 0 16M10 2a12 12 0 0 0 0 16',
   document: 'M5 2.8h7l4 4V17a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3.8a1 1 0 0 1 1-1ZM12 3v4h4M7 11h6M7 14h6',
   chat: 'M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-4.5 3v-3H4.5A1.5 1.5 0 0 1 3 11.5v-7Z',

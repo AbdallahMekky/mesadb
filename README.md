@@ -1,8 +1,8 @@
 # MESA Supplier Desk (v18)
 
-Supplier directory, compliance flags, operation feedback, a task tracker (intake → costing →
-quotation → approval → work orders → task start) and a branded PDF quotation builder for MESA
-operations.
+Supplier directory, live operational analytics, compliance flags, operation feedback, a task
+tracker (intake → costing → quotation → approval → work orders → task start) and a branded PDF
+quotation builder for MESA operations.
 
 **Stack:** Next.js 16.5.3 (App Router, React 19.3, Turbopack) · Tailwind CSS 4.3.5 · TypeScript ·
 Turso/libSQL (SQLite) · private Vercel Blob · pdf-lib.
@@ -36,6 +36,7 @@ src/
   app/
     (desk)/            Authenticated pages (shared header in layout.tsx)
       page.tsx           Home
+      analytics/         Supplier, request, compliance and feedback insights
       countries/         Directory by country (+ live filter)
       assistant/         "Ask MESA" plain-language search
       compliance/        Missing / expired document flags
