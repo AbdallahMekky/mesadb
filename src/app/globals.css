@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* ── MESA design tokens (Tailwind v4 CSS-first config) ───────────── */
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-navy-950: #102a36;
+  --color-navy-900: #142b35;
+  --color-navy-800: #153441;
+  --color-charcoal: #1d1d1d;
+  --color-charcoal-soft: #282828;
+
+  --color-brand: #b61931;
+  --color-brand-dark: #99142a;
+  --color-brand-bright: #e54156;
+  --color-brand-soft: #f9e4e7;
+
+  --color-teal: #187b65;
+  --color-teal-dark: #126854;
+  --color-teal-soft: #e8f3ef;
+
+  --color-amber: #80520b;
+  --color-amber-soft: #fff0d9;
+
+  --color-ink: #172b3a;
+  --color-muted: #5d6e7c;
+  --color-line: #e1e6eb;
+  --color-line-soft: #edf0f3;
+  --color-line-strong: #c6d0d9;
+  --color-canvas: #f1f2f3;
+  --color-soft: #edf0f2;
+  --color-soft-hover: #e3e7ea;
+
+  --shadow-card: 0 1px 3px rgb(16 42 54 / 0.055), 0 8px 24px rgb(16 42 54 / 0.025);
+  --shadow-lift: 0 6px 20px rgb(16 42 54 / 0.09);
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-canvas font-sans text-ink antialiased; }
+  h1 { @apply text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.04em]; }
+  h2 { @apply text-2xl font-bold tracking-[-0.025em]; }
+  h3 { @apply text-lg font-bold tracking-[-0.01em]; }
+  a { @apply cursor-pointer; }
+  button:not(:disabled) { @apply cursor-pointer; }
+  ::selection { @apply bg-brand-soft text-ink; }
+}
+
+/* ── Reusable building blocks ────────────────────────────────────── */
+@layer components {
+  .card { @apply rounded-xl border border-line bg-white p-5 shadow-card sm:p-6; }
+  .stat-card { @apply relative overflow-hidden; }
+  .stat-card::after { content: ""; @apply absolute inset-y-0 right-0 w-1 bg-teal/70; }
+  .dashboard-hero { background: linear-gradient(115deg, #fff 0%, #fbfcfd 68%, #f5faf9 100%); }
+
+  .eyebrow { @apply inline-flex items-center gap-2 text-[0.7rem] font-extrabold tracking-[0.14em] text-teal uppercase; }
+  .eyebrow::before { content: ""; @apply h-1.5 w-1.5 rounded-full bg-brand; }
+
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-brand px-4 py-2
+      text-sm font-bold text-white no-underline shadow-sm transition duration-150
+      hover:-translate-y-px hover:bg-brand-dark hover:shadow disabled:cursor-wait disabled:opacity-50;
+  }
+  .btn:focus-visible, .btn-secondary:focus-visible, .top-nav-link:focus-visible, .mobile-nav-link:focus-visible,
+  .sign-out-link:focus-visible, .menu-toggle:focus-visible { @apply outline-2 outline-offset-2 outline-teal; }
+  .btn-secondary { @apply border border-line bg-white text-navy-800 shadow-none hover:border-line-strong hover:bg-soft; }
+  .btn-sm { @apply min-h-9 px-3 py-1.5 text-sm; }
+
+  .field {
+    @apply mt-1.5 block w-full min-w-0 rounded-md border border-line-strong bg-white px-3.5 py-2.5
+      font-normal text-ink shadow-sm placeholder:text-muted/70 read-only:bg-canvas disabled:bg-canvas;
+  }
+  .field:focus-visible { @apply border-teal outline-none ring-2 ring-teal/20; }
+  textarea.field { @apply min-h-24 resize-y; }
+
+  .label { @apply block text-sm font-bold; }
+
+  .pill { @apply inline-block rounded-full bg-teal-soft px-2.5 py-1 text-xs font-bold text-teal-dark; }
+
+  .link { @apply text-teal-dark underline-offset-2 hover:underline; }
+
+  .desktop-sidebar { @apply sticky top-0 z-30 hidden h-screen flex-col border-r border-white/5 bg-charcoal text-white xl:flex; }
+  .sidebar-brand { @apply px-5 pt-6 pb-7; }
+  .sidebar-wordmark { @apply flex items-center gap-3 no-underline; }
+  .sidebar-mark { @apply grid size-10 place-items-center rounded-xl bg-brand text-base font-black text-white shadow-sm; }
+  .sidebar-nav { @apply min-h-0 flex-1 overflow-y-auto px-3 pb-4; }
+  .sidebar-nav-group { @apply mb-7; }
+  .sidebar-group-label { @apply mb-2 px-3 text-[0.62rem] font-bold tracking-[0.14em] text-white/40 uppercase; }
+  .sidebar-link { @apply flex min-h-10 items-center gap-3 rounded-lg border-l-2 border-transparent px-3 text-[0.86rem] font-medium text-white/65 no-underline transition-colors hover:bg-white/5 hover:text-white; }
+  .sidebar-link[aria-current="page"] { @apply border-brand bg-white/10 font-semibold text-white; }
+  .sidebar-account { @apply flex items-center gap-3 border-t border-white/10 px-4 py-4; }
+  .sidebar-avatar { @apply grid size-9 shrink-0 place-items-center rounded-full bg-charcoal-soft text-sm font-bold text-white; }
+  .sidebar-logout { @apply grid size-9 shrink-0 place-items-center rounded-lg text-white/55 transition-colors hover:bg-white/10 hover:text-white; }
+  .mobile-appbar { @apply sticky top-0 z-30 flex h-16 items-center justify-between bg-charcoal px-4 text-white shadow-md xl:hidden; }
+  .mobile-menu-button { @apply grid size-10 place-items-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-white; }
+  .mobile-sidebar-overlay { @apply fixed inset-0 z-50 xl:hidden; }
+  .sidebar-scrim { @apply absolute inset-0 size-full cursor-default bg-black/55; }
+  .mobile-sidebar { @apply absolute inset-y-0 left-0 flex h-full w-[min(84vw,280px)] flex-col bg-charcoal text-white shadow-2xl; }
+
+  .assistant-shell { @apply grid min-h-[620px] overflow-hidden rounded-2xl border border-[#333] bg-charcoal text-white shadow-2xl lg:grid-cols-[232px_minmax(0,1fr)]; }
+  .assistant-prompts { @apply grid grid-cols-2 gap-1 border-b border-white/10 bg-[#181818] p-3 lg:flex lg:flex-col lg:gap-1 lg:border-r lg:border-b-0 lg:p-4; }
+  .assistant-new { @apply col-span-2 mb-0 flex min-h-10 items-center gap-2 rounded-lg border border-white/10 px-3 text-left text-sm font-semibold text-white/85 transition-colors hover:bg-white/10 lg:col-span-1 lg:mb-5; }
+  .assistant-prompt-label { @apply col-span-2 mb-0 px-2 text-[0.62rem] font-bold tracking-[0.13em] text-white/40 uppercase lg:mb-2; }
+  .assistant-prompt { @apply rounded-lg px-3 py-2.5 text-left text-sm leading-snug text-white/65 transition-colors hover:bg-white/8 hover:text-white; }
+  .assistant-prompt:focus-visible, .assistant-new:focus-visible { @apply outline-2 outline-offset-2 outline-teal; }
+  .assistant-safety-note { @apply mt-auto hidden rounded-lg bg-white/5 p-3 text-xs leading-relaxed text-white/45 lg:block; }
+  .assistant-chat { @apply flex min-h-0 min-w-0 flex-col; }
+  .assistant-chat-header { @apply flex min-h-[68px] items-center justify-between border-b border-white/10 px-5 sm:px-7; }
+  .assistant-avatar { @apply grid size-9 place-items-center rounded-xl bg-white/10 text-brand-bright; }
+  .assistant-connection { @apply flex items-center gap-2 text-xs text-white/45; }
+  .assistant-connection::before { content: ""; @apply size-1.5 rounded-full bg-teal; }
+  .assistant-thread { @apply flex-1 overflow-y-auto px-4 py-6 sm:px-7; }
+  .assistant-welcome { @apply mx-auto flex min-h-[340px] max-w-lg flex-col items-center justify-center text-center; }
+  .assistant-welcome-icon { @apply mb-5 grid size-14 place-items-center rounded-2xl bg-white/8 text-brand-bright; }
+  .assistant-welcome h2 { @apply text-2xl text-white; }
+  .assistant-welcome p { @apply mt-2 text-sm leading-relaxed text-white/50; }
+  .assistant-message-list { @apply mx-auto flex w-full max-w-4xl flex-col gap-5; }
+  .assistant-user-message { @apply max-w-[90%] self-end rounded-2xl rounded-br-md bg-[#343434] px-4 py-3 text-sm leading-relaxed text-white sm:max-w-[78%]; }
+  .assistant-response { @apply max-w-[96%] self-start rounded-xl bg-white p-3.5 text-ink sm:max-w-[90%] sm:p-5; }
+  .assistant-response .card { @apply border-line bg-white text-ink shadow-none; }
+  .assistant-response p { @apply text-ink; }
+  .assistant-response .text-muted { @apply text-muted; }
+  .assistant-composer-wrap { @apply border-t border-white/10 bg-[#181818] p-4 sm:px-7 sm:py-5; }
+  .assistant-composer { @apply mx-auto flex w-full max-w-4xl items-center gap-2 rounded-xl border border-white/15 bg-[#242424] p-1.5 transition-colors focus-within:border-white/30; }
+  .assistant-composer .field { @apply m-0 min-h-11 border-0 bg-transparent px-3 text-sm text-white shadow-none placeholder:text-white/35 focus-visible:ring-0; }
+  .assistant-composer .btn { @apply min-h-10 shrink-0 rounded-lg px-4; }
+  .assistant-footnote { @apply mx-auto mt-2 max-w-4xl text-center text-[0.68rem] text-white/35; }
+}
